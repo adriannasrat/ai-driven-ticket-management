@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+
 namespace Tickets.Api.Tickets;
 
 public enum Category { Plumbing, Electrical, Heating, Ventilation, Locks, Other }
@@ -15,4 +17,6 @@ public class Ticket
     public Priority Priority { get; set; } = Priority.Medium;
     public Status Status { get; set; } = Status.New;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public required string CreatedById { get; set; }
+    public IdentityUser? CreatedBy { get; set; }
 }
