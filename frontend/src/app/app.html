@@ -1,6 +1,12 @@
 <header class="border-b bg-white">
   <div class="mx-auto flex max-w-5xl items-center justify-between p-4">
     <a routerLink="/" class="text-lg font-semibold">Felanmälan</a>
+    @if (auth.user(); as user) {
+      <div class="flex items-center gap-4 text-sm">
+        <span>{{ user.email }}</span>
+        <button type="button" (click)="logout()" class="underline">Logga ut</button>
+      </div>
+    }
   </div>
 </header>
 
