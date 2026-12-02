@@ -10,6 +10,8 @@ public record CreateTicketRequest(
     [Required, MaxLength(200)] string Title,
     [Required, MaxLength(4000)] string Description);
 
+public record UpdateTicketRequest(Category Category, Priority Priority, Status Status);
+
 public record TicketDto(
     int Id, string Title, string Description,
     Category Category, Priority Priority, Status Status,
@@ -57,6 +59,18 @@ public static class TicketEndpoints
             var ticket = await VisibleTickets(user, db).FirstOrDefaultAsync(t => t.Id == id);
             return ticket is null ? Results.NotFound() : Results.Ok(ToDto(ticket));
         });
+
+        group.MapPut("/{id:int}", async (int id, UpdateTicketRequest request, AppDbContext db) =>
+        {
+            var ticket = await db.Tickets.FindAsync(id);
+            if (ticket is null) return Results.NotFound();
+
+            ticket.Category = request.Category;
+            ticket.Priority = request.Priority;
+            ticket.Status = request.Status;
+            await db.SaveChangesAsync();
+            return Results.NoContent();
+        }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
     }
 
     // Vanliga användare ser bara sina egna ärenden. Handläggare och admin ser alla.
