@@ -1,0 +1,76 @@
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
+using Microsoft.EntityFrameworkCore;
+using Tickets.Api.Auth;
+using Tickets.Api.Data;
+
+namespace Tickets.Api.Tickets;
+
+public record CreateTicketRequest(
+    [Required, MaxLength(200)] string Title,
+    [Required, MaxLength(4000)] string Description);
+
+public record TicketDto(
+    int Id, string Title, string Description,
+    Category Category, Priority Priority, Status Status,
+    DateTime CreatedAt, string CreatedBy);
+
+public static class TicketEndpoints
+{
+    public static void MapTicketEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/tickets").RequireAuthorization();
+
+        group.MapPost("/", async (CreateTicketRequest request, ClaimsPrincipal user, AppDbContext db) =>
+        {
+            var ticket = new Ticket
+            {
+                Title = request.Title,
+                Description = request.Description,
+                CreatedById = user.FindFirstValue(ClaimTypes.NameIdentifier)!,
+            };
+            db.Tickets.Add(ticket);
+            await db.SaveChangesAsync();
+            return Results.Created($"/api/tickets/{ticket.Id}", ticket.Id);
+        });
+
+        group.MapGet("/", async (
+            ClaimsPrincipal user, AppDbContext db,
+            Status? status, Category? category, Priority? priority, string? search) =>
+        {
+            var query = VisibleTickets(user, db);
+
+            if (status is not null) query = query.Where(t => t.Status == status);
+            if (category is not null) query = query.Where(t => t.Category == category);
+            if (priority is not null) query = query.Where(t => t.Priority == priority);
+            if (!string.IsNullOrWhiteSpace(search))
+                query = query.Where(t => EF.Functions.ILike(t.Title, $"%{search}%"));
+
+            return await query
+                .OrderByDescending(t => t.CreatedAt)
+                .Select(t => ToDto(t))
+                .ToListAsync();
+        });
+
+        group.MapGet("/{id:int}", async (int id, ClaimsPrincipal user, AppDbContext db) =>
+        {
+            var ticket = await VisibleTickets(user, db).FirstOrDefaultAsync(t => t.Id == id);
+            return ticket is null ? Results.NotFound() : Results.Ok(ToDto(ticket));
+        });
+    }
+
+    // Vanliga användare ser bara sina egna ärenden. Handläggare och admin ser alla.
+    private static IQueryable<Ticket> VisibleTickets(ClaimsPrincipal user, AppDbContext db)
+    {
+        var tickets = db.Tickets.Include(t => t.CreatedBy).AsQueryable();
+        if (user.IsInRole(Roles.Agent) || user.IsInRole(Roles.Admin))
+            return tickets;
+
+        var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+        return tickets.Where(t => t.CreatedById == userId);
+    }
+
+    private static TicketDto ToDto(Ticket t) => new(
+        t.Id, t.Title, t.Description, t.Category, t.Priority, t.Status,
+        t.CreatedAt, t.CreatedBy!.Email!);
+}
