@@ -15,7 +15,8 @@ public record UpdateTicketRequest(Category Category, Priority Priority, Status S
 public record TicketDto(
     int Id, string Title, string Description,
     Category Category, Priority Priority, Status Status,
-    DateTime CreatedAt, string CreatedBy);
+    DateTime CreatedAt, string CreatedBy,
+    Category? AiCategory, Priority? AiPriority);
 
 public static class TicketEndpoints
 {
@@ -86,5 +87,6 @@ public static class TicketEndpoints
 
     private static TicketDto ToDto(Ticket t) => new(
         t.Id, t.Title, t.Description, t.Category, t.Priority, t.Status,
-        t.CreatedAt, t.CreatedBy!.Email!);
+        t.CreatedAt, t.CreatedBy!.Email!,
+        t.AiCategory, t.AiPriority);
 }

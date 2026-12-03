@@ -226,6 +226,12 @@ namespace Tickets.Api.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AiCategory")
+                        .HasColumnType("text");
+
+                    b.Property<string>("AiPriority")
+                        .HasColumnType("text");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasColumnType("text");

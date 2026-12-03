@@ -16,6 +16,10 @@ public class Ticket
     public Category Category { get; set; } = Category.Other;
     public Priority Priority { get; set; } = Priority.Medium;
     public Status Status { get; set; } = Status.New;
+
+    // AI:ns förslag sparas separat så att man kan jämföra dem med handläggarens beslut.
+    public Category? AiCategory { get; set; }
+    public Priority? AiPriority { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public required string CreatedById { get; set; }
     public IdentityUser? CreatedBy { get; set; }
