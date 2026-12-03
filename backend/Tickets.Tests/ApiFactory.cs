@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Tickets.Api.Ai;
 using Testcontainers.PostgreSql;
 
 namespace Tickets.Tests;
@@ -9,9 +12,12 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder().WithImage("postgres:17").Build();
 
+    public FakeClassifier Classifier { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", _db.GetConnectionString());
+        builder.ConfigureTestServices(services => services.AddSingleton<ITicketClassifier>(Classifier));
     }
 
     public Task InitializeAsync() => _db.StartAsync();

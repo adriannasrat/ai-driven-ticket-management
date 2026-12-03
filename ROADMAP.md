@@ -19,7 +19,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 - [x] Låt Claude föreslå kategori och prioritet när ett ärende skapas
 - [x] Handläggaren ser förslaget och godkänner eller ändrar det
 - [x] Spara om handläggaren godkände eller ändrade förslaget
-- [ ] Tester som inte anropar det riktiga API:t
+- [x] Tester som inte anropar det riktiga API:t
 
 ## Steg 3: Svarsförslag med RAG
 
