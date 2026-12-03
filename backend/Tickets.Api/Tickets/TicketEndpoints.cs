@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
+using Tickets.Api.Ai;
 using Tickets.Api.Auth;
 using Tickets.Api.Data;
 
@@ -24,7 +25,8 @@ public static class TicketEndpoints
     {
         var group = app.MapGroup("/api/tickets").RequireAuthorization();
 
-        group.MapPost("/", async (CreateTicketRequest request, ClaimsPrincipal user, AppDbContext db) =>
+        group.MapPost("/", async (
+            CreateTicketRequest request, ClaimsPrincipal user, AppDbContext db, ITicketClassifier classifier) =>
         {
             var ticket = new Ticket
             {
@@ -32,6 +34,15 @@ public static class TicketEndpoints
                 Description = request.Description,
                 CreatedById = user.FindFirstValue(ClaimTypes.NameIdentifier)!,
             };
+
+            // AI:ns förslag används som startvärde. Handläggaren kan ändra det senare.
+            if (await classifier.ClassifyAsync(request.Title, request.Description) is { } suggestion)
+            {
+                ticket.Category = suggestion.Category;
+                ticket.Priority = suggestion.Priority;
+                ticket.AiCategory = suggestion.Category;
+                ticket.AiPriority = suggestion.Priority;
+            }
             db.Tickets.Add(ticket);
             await db.SaveChangesAsync();
             return Results.Created($"/api/tickets/{ticket.Id}", ticket.Id);

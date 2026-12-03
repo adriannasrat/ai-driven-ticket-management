@@ -1,9 +1,11 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using Anthropic;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Tickets.Api.Ai;
 using Tickets.Api.Auth;
 using Tickets.Api.Data;
 using Tickets.Api.Tickets;
@@ -29,6 +31,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization();
+
+// API-nyckeln läses från miljövariabeln ANTHROPIC_API_KEY.
+builder.Services.AddSingleton<AnthropicClient>();
+builder.Services.AddScoped<ITicketClassifier, ClaudeTicketClassifier>();
+
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
