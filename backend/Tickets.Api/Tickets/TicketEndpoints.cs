@@ -17,7 +17,7 @@ public record TicketDto(
     int Id, string Title, string Description,
     Category Category, Priority Priority, Status Status,
     DateTime CreatedAt, string CreatedBy,
-    Category? AiCategory, Priority? AiPriority);
+    Category? AiCategory, Priority? AiPriority, DateTime? ReviewedAt);
 
 public static class TicketEndpoints
 {
@@ -80,6 +80,7 @@ public static class TicketEndpoints
             ticket.Category = request.Category;
             ticket.Priority = request.Priority;
             ticket.Status = request.Status;
+            ticket.ReviewedAt ??= DateTime.UtcNow;
             await db.SaveChangesAsync();
             return Results.NoContent();
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
@@ -99,5 +100,5 @@ public static class TicketEndpoints
     private static TicketDto ToDto(Ticket t) => new(
         t.Id, t.Title, t.Description, t.Category, t.Priority, t.Status,
         t.CreatedAt, t.CreatedBy!.Email!,
-        t.AiCategory, t.AiPriority);
+        t.AiCategory, t.AiPriority, t.ReviewedAt);
 }

@@ -20,6 +20,9 @@ public class Ticket
     // AI:ns förslag sparas separat så att man kan jämföra dem med handläggarens beslut.
     public Category? AiCategory { get; set; }
     public Priority? AiPriority { get; set; }
+
+    // Sätts när en handläggare har granskat ärendet, alltså godkänt eller ändrat AI:ns förslag.
+    public DateTime? ReviewedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public required string CreatedById { get; set; }
     public IdentityUser? CreatedBy { get; set; }
