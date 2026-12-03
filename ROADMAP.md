@@ -1,0 +1,43 @@
+# Roadmap
+
+Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa påbörjas.
+
+## Steg 1: Grundsystem
+
+- [x] PostgreSQL i Docker
+- [x] Backend med ASP.NET Core och Entity Framework
+- [x] Inloggning med JWT och rollerna användare, handläggare och admin
+- [x] Skapa ärenden och lista dem med filter
+- [x] Handläggare kan ändra kategori, prioritet och status
+- [x] Integrationstester mot riktig databas
+- [x] Frontend med inloggning, ärendelista och formulär
+- [x] CI i GitHub Actions
+
+## Steg 2: AI-kategorisering
+
+- [ ] Spara AI:ns förslag på kategori och prioritet för varje ärende
+- [ ] Låt Claude föreslå kategori och prioritet när ett ärende skapas
+- [ ] Handläggaren ser förslaget och godkänner eller ändrar det
+- [ ] Spara om handläggaren godkände eller ändrade förslaget
+- [ ] Tester som inte anropar det riktiga API:t
+
+## Steg 3: Svarsförslag med RAG
+
+- [ ] Kunskapsbas med artiklar om vanliga fel
+- [ ] Vektorsökning med pgvector
+- [ ] Svarsförslag baserat på de mest relevanta artiklarna
+- [ ] Källhänvisning som visar vilka artiklar svaret bygger på
+
+## Steg 4: Dashboard
+
+- [ ] Antal ärenden per kategori och status
+- [ ] Svarstider
+- [ ] Hur ofta AI:ns förslag godkändes utan ändring
+
+## Steg 5: Finputs
+
+- [ ] Driftsättning i Azure
+- [ ] Genomgång av tillgänglighet (WCAG)
+- [ ] Loggning och övervakning
+- [ ] README med arkitekturbeslut
+- [ ] Kort demovideo
