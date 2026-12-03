@@ -7,6 +7,9 @@ export interface Ticket {
   status: string;
   createdAt: string;
   createdBy: string;
+  aiCategory: string | null;
+  aiPriority: string | null;
+  reviewedAt: string | null;
 }
 
 // Svenska namn för värdena som API:t skickar.

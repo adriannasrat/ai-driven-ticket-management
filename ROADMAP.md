@@ -17,7 +17,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 
 - [x] Spara AI:ns förslag på kategori och prioritet för varje ärende
 - [x] Låt Claude föreslå kategori och prioritet när ett ärende skapas
-- [ ] Handläggaren ser förslaget och godkänner eller ändrar det
+- [x] Handläggaren ser förslaget och godkänner eller ändrar det
 - [x] Spara om handläggaren godkände eller ändrade förslaget
 - [ ] Tester som inte anropar det riktiga API:t
 

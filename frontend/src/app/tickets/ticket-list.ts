@@ -64,7 +64,7 @@ import { categories, priorities, statuses, Ticket } from './ticket';
       <tbody>
         @for (t of tickets(); track t.id) {
           <tr class="border-t">
-            <td class="p-2">{{ t.title }}</td>
+            <td class="p-2"><a [routerLink]="['/tickets', t.id]" class="text-blue-700 underline">{{ t.title }}</a></td>
             <td class="p-2">{{ categories[t.category] }}</td>
             <td class="p-2">{{ priorities[t.priority] }}</td>
             <td class="p-2">{{ statuses[t.status] }}</td>
