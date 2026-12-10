@@ -13,11 +13,17 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder().WithImage("pgvector/pgvector:pg17").Build();
 
     public FakeClassifier Classifier { get; } = new();
+    public FakeEmbedder Embedder { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", _db.GetConnectionString());
-        builder.ConfigureTestServices(services => services.AddSingleton<ITicketClassifier>(Classifier));
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<ITicketClassifier>(Classifier);
+            services.AddSingleton<IEmbedder>(Embedder);
+            services.AddSingleton<IReplyWriter, FakeReplyWriter>();
+        });
     }
 
     public Task InitializeAsync() => _db.StartAsync();
