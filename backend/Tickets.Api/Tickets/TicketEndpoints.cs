@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Tickets.Api.Ai;
 using Tickets.Api.Auth;
 using Tickets.Api.Data;
+using Tickets.Api.Knowledge;
 
 namespace Tickets.Api.Tickets;
 
@@ -18,6 +19,10 @@ public record TicketDto(
     Category Category, Priority Priority, Status Status,
     DateTime CreatedAt, string CreatedBy,
     Category? AiCategory, Priority? AiPriority, DateTime? ReviewedAt);
+
+public record SourceDto(int Id, string Title, string Content);
+
+public record SuggestedReplyDto(string Reply, List<SourceDto> Sources);
 
 public static class TicketEndpoints
 {
@@ -83,6 +88,26 @@ public static class TicketEndpoints
             ticket.ReviewedAt ??= DateTime.UtcNow;
             await db.SaveChangesAsync();
             return Results.NoContent();
+        }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
+
+        // RAG: hitta relevanta artiklar, låt AI:n skriva ett svar utifrån dem och visa vilka artiklar som användes.
+        group.MapPost("/{id:int}/suggested-reply", async (
+            int id, AppDbContext db, KnowledgeSearch search, IReplyWriter writer) =>
+        {
+            var ticket = await db.Tickets.FindAsync(id);
+            if (ticket is null) return Results.NotFound();
+
+            var articles = await search.FindRelevantAsync($"{ticket.Title}\n{ticket.Description}");
+            var suggestion = articles is null ? null : await writer.WriteAsync(ticket.Title, ticket.Description, articles);
+            if (suggestion is null)
+                return Results.Problem("AI:n kunde inte ge något svarsförslag just nu.", statusCode: 503);
+
+            // Bara artiklar som faktiskt hämtades räknas som källor, även om AI:n skulle ange något annat id.
+            var sources = articles!
+                .Where(a => suggestion.UsedArticleIds.Contains(a.Id))
+                .Select(a => new SourceDto(a.Id, a.Title, a.Content))
+                .ToList();
+            return Results.Ok(new SuggestedReplyDto(suggestion.Reply, sources));
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
     }
 

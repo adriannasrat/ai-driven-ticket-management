@@ -37,6 +37,7 @@ builder.Services.AddHttpClient<GeminiClient>();
 builder.Services.AddScoped<IEmbedder>(services => services.GetRequiredService<GeminiClient>());
 builder.Services.AddScoped<ITicketClassifier, GeminiTicketClassifier>();
 builder.Services.AddScoped<KnowledgeSearch>();
+builder.Services.AddScoped<IReplyWriter, GeminiReplyWriter>();
 
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
