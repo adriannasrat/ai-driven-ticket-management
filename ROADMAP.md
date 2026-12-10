@@ -26,7 +26,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 - [x] Kunskapsbas med artiklar om vanliga fel
 - [x] Vektorsökning med pgvector
 - [x] Svarsförslag baserat på de mest relevanta artiklarna
-- [ ] Källhänvisning som visar vilka artiklar svaret bygger på
+- [x] Källhänvisning som visar vilka artiklar svaret bygger på
 
 ## Steg 4: Dashboard
 

@@ -4,7 +4,7 @@ import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
-import { categories, priorities, statuses, Ticket } from './ticket';
+import { categories, priorities, statuses, SuggestedReply, Ticket } from './ticket';
 
 @Component({
   selector: 'app-ticket-detail',
@@ -63,6 +63,32 @@ import { categories, priorities, statuses, Ticket } from './ticket';
         @if (saved()) {
           <p role="status" class="mt-2 text-sm text-green-800">Ärendet är sparat.</p>
         }
+
+        <section aria-labelledby="reply-heading" class="mt-8">
+          <h2 id="reply-heading" class="font-semibold">Svarsförslag</h2>
+          <button type="button" (click)="suggestReply()" [disabled]="loadingReply()"
+                  class="mt-2 rounded border bg-white px-4 py-2 font-medium hover:bg-gray-100 disabled:opacity-50">
+            {{ loadingReply() ? 'Hämtar förslag...' : 'Föreslå svar' }}
+          </button>
+
+          <div aria-live="polite">
+            @if (replyError()) {
+              <p role="alert" class="mt-2 text-sm text-red-700">{{ replyError() }}</p>
+            }
+            @if (reply(); as r) {
+              <p class="mt-3 whitespace-pre-line rounded border bg-white p-4">{{ r.reply }}</p>
+              <h3 class="mt-4 text-sm font-semibold">Källor</h3>
+              @for (source of r.sources; track source.id) {
+                <details class="mt-1 rounded border bg-white p-2 text-sm">
+                  <summary class="cursor-pointer">{{ source.title }}</summary>
+                  <p class="mt-2">{{ source.content }}</p>
+                </details>
+              } @empty {
+                <p class="text-sm text-gray-700">Svaret bygger inte på någon artikel i kunskapsbasen.</p>
+              }
+            }
+          </div>
+        </section>
       } @else {
         <p class="mt-4">Kategori: {{ categories[t.category] }}, prioritet: {{ priorities[t.priority] }}, status: {{ statuses[t.status] }}</p>
       }
@@ -82,6 +108,9 @@ export class TicketDetail implements OnInit {
   ticket = signal<Ticket | null>(null);
   saved = signal(false);
   form = { category: '', priority: '', status: '' };
+  reply = signal<SuggestedReply | null>(null);
+  loadingReply = signal(false);
+  replyError = signal('');
 
   ngOnInit() {
     this.load();
@@ -91,6 +120,21 @@ export class TicketDetail implements OnInit {
     this.http.get<Ticket>(`/api/tickets/${this.id()}`).subscribe((t) => {
       this.ticket.set(t);
       this.form = { category: t.category, priority: t.priority, status: t.status };
+    });
+  }
+
+  suggestReply() {
+    this.loadingReply.set(true);
+    this.replyError.set('');
+    this.http.post<SuggestedReply>(`/api/tickets/${this.id()}/suggested-reply`, {}).subscribe({
+      next: (r) => {
+        this.reply.set(r);
+        this.loadingReply.set(false);
+      },
+      error: () => {
+        this.replyError.set('Inget svarsförslag kunde hämtas just nu. Försök igen senare.');
+        this.loadingReply.set(false);
+      },
     });
   }
 

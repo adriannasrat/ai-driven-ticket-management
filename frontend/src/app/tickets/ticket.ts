@@ -35,3 +35,8 @@ export const statuses: Record<string, string> = {
   Resolved: 'Åtgärdad',
   Closed: 'Stängd',
 };
+
+export interface SuggestedReply {
+  reply: string;
+  sources: { id: number; title: string; content: string }[];
+}
