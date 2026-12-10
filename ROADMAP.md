@@ -23,7 +23,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 
 ## Steg 3: Svarsförslag med RAG
 
-- [ ] Kunskapsbas med artiklar om vanliga fel
+- [x] Kunskapsbas med artiklar om vanliga fel
 - [ ] Vektorsökning med pgvector
 - [ ] Svarsförslag baserat på de mest relevanta artiklarna
 - [ ] Källhänvisning som visar vilka artiklar svaret bygger på

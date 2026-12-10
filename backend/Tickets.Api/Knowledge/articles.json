@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Vattenläcka eller droppande tak",
+    "content": "Stäng av vattnet med lägenhetens avstängningsventil, som oftast sitter under diskbänken eller i badrummet. Torka upp vatten och ställ en hink under droppet. Om vattnet kommer från lägenheten ovanför, kontakta grannen om möjligt. En pågående läcka är alltid akut och åtgärdas av fastighetsjouren samma dag, även på kvällar och helger. Fotografera skadan, det underlättar för försäkringen."
+  },
+  {
+    "title": "Stopp i avlopp",
+    "content": "Prova först att rensa vattenlåset under handfatet eller diskbänken. Häll inte kemiska avloppsrensare i ledningarna, de kan skada rören. Använd en vaskrensare (pump) om det finns. Om flera avlopp i lägenheten är stopp samtidigt, eller om vatten kommer upp ur golvbrunnen, kan stoppet sitta i husets stamledning. Använd då inte vattnet och felanmäl direkt."
+  },
+  {
+    "title": "Kalla element eller ingen värme",
+    "content": "Kontrollera att termostaten på elementet är uppskruvad och att inga möbler eller gardiner skymmer den. Om elementet är varmt nedtill men kallt upptill kan det behöva luftas, vilket görs av fastighetsskötaren. Om alla element i lägenheten är kalla kan det vara fel på husets värmesystem. Ingen värme under vintern räknas som akut."
+  },
+  {
+    "title": "Strömavbrott i lägenheten",
+    "content": "Kontrollera elcentralen i lägenheten. Om jordfelsbrytaren har löst ut, dra ur kontakterna till alla apparater och slå sedan på den igen. Koppla in apparaterna en i taget för att hitta den som orsakar felet. Byt inte själv ut fasta elinstallationer som uttag eller strömbrytare, det får bara behörig elektriker göra. Om hela huset saknar ström ligger felet troligen hos elnätsbolaget."
+  },
+  {
+    "title": "Trasig belysning i trapphus och allmänna utrymmen",
+    "content": "Belysning i trapphus, källare, tvättstuga och andra allmänna utrymmen ansvarar fastighetsägaren för. Ange i felanmälan på vilken våning eller i vilket utrymme lampan sitter. Trasig belysning åtgärdas normalt inom några arbetsdagar, men om ett helt trapphus är mörkt prioriteras det högre eftersom det är en säkerhetsrisk."
+  },
+  {
+    "title": "Lås som kärvar eller inte går att låsa",
+    "content": "Spreja inte olja i låset, det drar till sig smuts. Ett lås som kärvar kan ofta åtgärdas med grafitpulver eller låsspray. Om lägenhetsdörren inte går att låsa alls är det en säkerhetsrisk och prioriteras högt. Har du blivit utelåst eller tappat nyckeln, kontakta fastighetsjouren. Byte av lås vid tappad nyckel kan bli en kostnad för hyresgästen."
+  },
+  {
+    "title": "Ventilation och dålig luft",
+    "content": "Ventilationsdonen i kök och badrum får inte täckas över. Rengör köksfläktens filter regelbundet. Om det luktar matos från andra lägenheter eller om imman inte försvinner i badrummet kan ventilationen behöva justeras. Mögel eller fuktfläckar ska alltid felanmälas så att orsaken kan utredas."
+  },
+  {
+    "title": "Tvättstuga och bokning",
+    "content": "Fel på maskinerna i tvättstugan felanmäls med uppgift om vilken maskin det gäller. Bokningsregler och tider bestäms av fastighetsägaren. Önskemål om ändrade tider tas emot som förslag och behandlas inte som fel. Rengör maskinerna och golvet efter varje tvättpass."
+  }
+]

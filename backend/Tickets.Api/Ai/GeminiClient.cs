@@ -4,7 +4,7 @@ namespace Tickets.Api.Ai;
 
 // Samlar alla anrop till Googles Gemini API (gratisnivån) på ett ställe.
 // Båda metoderna returnerar null om anropet misslyckas, till exempel när gratisgränsen är nådd (HTTP 429).
-public class GeminiClient(HttpClient http, IConfiguration config, ILogger<GeminiClient> logger)
+public class GeminiClient(HttpClient http, IConfiguration config, ILogger<GeminiClient> logger) : IEmbedder
 {
     private const string BaseUrl = "https://generativelanguage.googleapis.com/v1beta";
     public const int EmbeddingDimensions = 768;
@@ -38,8 +38,13 @@ public class GeminiClient(HttpClient http, IConfiguration config, ILogger<Gemini
         return text is null ? null : JsonNode.Parse(text);
     }
 
+    // gemini-embedding-2 vill ha olika format för dokument och sökfrågor, enligt Googles dokumentation.
+    public Task<float[]?> EmbedDocumentAsync(string title, string text) => EmbedAsync($"title: {title} | text: {text}");
+
+    public Task<float[]?> EmbedQueryAsync(string query) => EmbedAsync($"task: search result | query: {query}");
+
     // Gör om en text till en vektor, så att liknande texter hamnar nära varandra.
-    public async Task<float[]?> EmbedAsync(string text)
+    private async Task<float[]?> EmbedAsync(string text)
     {
         var body = new JsonObject
         {
