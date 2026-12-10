@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json.Serialization;
-using Anthropic;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -32,9 +31,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 builder.Services.AddAuthorization();
 
-// API-nyckeln läses från miljövariabeln ANTHROPIC_API_KEY.
-builder.Services.AddSingleton<AnthropicClient>();
-builder.Services.AddScoped<ITicketClassifier, ClaudeTicketClassifier>();
+// API-nyckeln läses från GEMINI_API_KEY, till exempel via user secrets eller en miljövariabel.
+builder.Services.AddHttpClient<ITicketClassifier, GeminiTicketClassifier>();
 
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
