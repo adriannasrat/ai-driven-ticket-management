@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using Tickets.Api.Ai;
 using Tickets.Api.Auth;
 using Tickets.Api.Data;
+using Tickets.Api.Knowledge;
 using Tickets.Api.Tickets;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -35,6 +36,7 @@ builder.Services.AddAuthorization();
 builder.Services.AddHttpClient<GeminiClient>();
 builder.Services.AddScoped<IEmbedder>(services => services.GetRequiredService<GeminiClient>());
 builder.Services.AddScoped<ITicketClassifier, GeminiTicketClassifier>();
+builder.Services.AddScoped<KnowledgeSearch>();
 
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
