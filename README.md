@@ -7,6 +7,7 @@ Ett system för felanmälan i fastigheter. Användare skickar in ärenden och ha
 - **Backend:** ASP.NET Core 10 (minimal API), Entity Framework Core, PostgreSQL
 - **Frontend:** Angular, TypeScript, Tailwind CSS
 - **AI:** Google Gemini (gratisnivån) föreslår kategori och prioritet för nya ärenden. Handläggaren godkänner eller ändrar förslaget.
+- **RAG:** Handläggaren kan be om ett svarsförslag. Ärendet görs om till en vektor med Gemini, pgvector hittar de mest liknande artiklarna i kunskapsbasen och Gemini skriver ett svar utifrån dem. Artiklarna som svaret bygger på visas som källor.
 - **Tester:** xUnit-integrationstester mot en riktig PostgreSQL via Testcontainers
 
 ## Kom igång
