@@ -16,7 +16,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 ## Steg 2: AI-kategorisering
 
 - [x] Spara AI:ns förslag på kategori och prioritet för varje ärende
-- [x] Låt Claude föreslå kategori och prioritet när ett ärende skapas
+- [x] Låt Gemini föreslå kategori och prioritet när ett ärende skapas
 - [x] Handläggaren ser förslaget och godkänner eller ändrar det
 - [x] Spara om handläggaren godkände eller ändrade förslaget
 - [x] Tester som inte anropar det riktiga API:t

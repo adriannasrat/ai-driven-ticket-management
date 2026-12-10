@@ -6,16 +6,18 @@ Ett system för felanmälan i fastigheter. Användare skickar in ärenden och ha
 
 - **Backend:** ASP.NET Core 10 (minimal API), Entity Framework Core, PostgreSQL
 - **Frontend:** Angular, TypeScript, Tailwind CSS
-- **AI:** Claude föreslår kategori och prioritet för nya ärenden. Handläggaren godkänner eller ändrar förslaget.
+- **AI:** Google Gemini (gratisnivån) föreslår kategori och prioritet för nya ärenden. Handläggaren godkänner eller ändrar förslaget.
 - **Tester:** xUnit-integrationstester mot en riktig PostgreSQL via Testcontainers
 
 ## Kom igång
 
-Krav: .NET 10 SDK, Node.js och Docker. För AI-förslagen behövs en API-nyckel från https://platform.claude.com. Utan nyckel fungerar allt utom förslagen.
+Krav: .NET 10 SDK, Node.js och Docker. För AI-förslagen behövs en gratis API-nyckel från [Google AI Studio](https://aistudio.google.com). Utan nyckel fungerar allt utom förslagen. Spara nyckeln med user secrets, så hamnar den utanför repot:
 
 ```bash
-export ANTHROPIC_API_KEY=din-nyckel
+dotnet user-secrets set GEMINI_API_KEY din-nyckel --project backend/Tickets.Api
 ```
+
+Gratisnivån har en gräns för antal anrop per minut och per dag. Om gränsen nås skapas ärendet ändå, men utan AI-förslag. Google kan använda data som skickas via gratisnivån för att förbättra sina tjänster, så skicka inga riktiga personuppgifter.
 
 ```bash
 docker compose up -d
