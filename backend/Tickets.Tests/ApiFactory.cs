@@ -10,7 +10,7 @@ namespace Tickets.Tests;
 // Startar API:t mot en riktig PostgreSQL i en Docker-container.
 public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder().WithImage("postgres:17").Build();
+    private readonly PostgreSqlContainer _db = new PostgreSqlBuilder().WithImage("pgvector/pgvector:pg17").Build();
 
     public FakeClassifier Classifier { get; } = new();
 
