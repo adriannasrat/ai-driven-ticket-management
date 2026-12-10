@@ -1,10 +1,12 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Pgvector;
 using Tickets.Api.Ai;
 using Tickets.Api.Auth;
 using Tickets.Api.Knowledge;
+using Tickets.Api.Tickets;
 
 namespace Tickets.Api.Data;
 
@@ -37,6 +39,41 @@ public static class Seed
         }
 
         await SeedKnowledgeBaseAsync(db, scope.ServiceProvider.GetRequiredService<IEmbedder>());
+
+        if (scope.ServiceProvider.GetRequiredService<IConfiguration>().GetValue<bool>("SeedDemoData"))
+            await SeedDemoTicketsAsync(db, await userManager.FindByEmailAsync("user@example.com"));
+    }
+
+    private record DemoTicket(
+        string Title, string Description, Category Category, Priority Priority,
+        Category AiCategory, Priority AiPriority, Status Status, int DaysAgo, double? ReviewedAfterHours);
+
+    // Påhittade ärenden så att dashboarden har något att visa när man utvecklar lokalt.
+    private static async Task SeedDemoTicketsAsync(AppDbContext db, IdentityUser? user)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Data", "demo-tickets.json");
+        var options = new JsonSerializerOptions(JsonSerializerOptions.Web) { Converters = { new JsonStringEnumConverter() } };
+        var demo = JsonSerializer.Deserialize<List<DemoTicket>>(await File.ReadAllTextAsync(path), options)!;
+        if (user is null || await db.Tickets.AnyAsync(t => t.Title == demo[0].Title)) return;
+
+        foreach (var d in demo)
+        {
+            var createdAt = DateTime.UtcNow.AddDays(-d.DaysAgo);
+            db.Tickets.Add(new Ticket
+            {
+                Title = d.Title,
+                Description = d.Description,
+                Category = d.Category,
+                Priority = d.Priority,
+                AiCategory = d.AiCategory,
+                AiPriority = d.AiPriority,
+                Status = d.Status,
+                CreatedAt = createdAt,
+                ReviewedAt = d.ReviewedAfterHours is { } hours ? createdAt.AddHours(hours) : null,
+                CreatedById = user.Id,
+            });
+        }
+        await db.SaveChangesAsync();
     }
 
     // Läser in kunskapsbasen och räknar ut vektorer för artiklar som saknar det.
