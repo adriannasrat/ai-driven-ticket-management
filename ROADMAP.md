@@ -30,9 +30,9 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 
 ## Steg 4: Dashboard
 
-- [ ] Antal ärenden per kategori och status
-- [ ] Svarstider
-- [ ] Hur ofta AI:ns förslag godkändes utan ändring
+- [x] Antal ärenden per kategori och status
+- [x] Svarstider
+- [x] Hur ofta AI:ns förslag godkändes utan ändring
 
 ## Steg 5: Finputs
 
