@@ -32,7 +32,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 
 // API-nyckeln läses från GEMINI_API_KEY, till exempel via user secrets eller en miljövariabel.
-builder.Services.AddHttpClient<ITicketClassifier, GeminiTicketClassifier>();
+builder.Services.AddHttpClient<GeminiClient>();
+builder.Services.AddScoped<ITicketClassifier, GeminiTicketClassifier>();
 
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
