@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Tickets.Api.Ai;
 using Tickets.Api.Auth;
+using Tickets.Api.Dashboard;
 using Tickets.Api.Data;
 using Tickets.Api.Knowledge;
 using Tickets.Api.Tickets;
@@ -53,5 +54,6 @@ app.UseAuthorization();
 
 app.MapAuthEndpoints();
 app.MapTicketEndpoints();
+app.MapDashboardEndpoints();
 
 app.Run();
