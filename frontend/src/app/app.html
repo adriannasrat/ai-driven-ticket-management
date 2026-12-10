@@ -3,6 +3,9 @@
     <a routerLink="/" class="text-lg font-semibold">Felanmälan</a>
     @if (auth.user(); as user) {
       <div class="flex items-center gap-4 text-sm">
+        @if (auth.isAgent()) {
+          <a routerLink="/dashboard" class="underline">Översikt</a>
+        }
         <span>{{ user.email }}</span>
         <button type="button" (click)="logout()" class="underline">Logga ut</button>
       </div>
