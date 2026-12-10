@@ -1,8 +1,8 @@
 <header class="border-b bg-white">
-  <div class="mx-auto flex max-w-5xl items-center justify-between p-4">
+  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 p-4">
     <a routerLink="/" class="text-lg font-semibold">Felanmälan</a>
     @if (auth.user(); as user) {
-      <div class="flex items-center gap-4 text-sm">
+      <div class="flex flex-wrap items-center gap-4 text-sm">
         @if (auth.isAgent()) {
           <a routerLink="/dashboard" class="underline">Översikt</a>
         }
