@@ -36,8 +36,8 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 
 ## Steg 5: Finputs
 
-- [ ] Driftsättning i Azure
-- [ ] Genomgång av tillgänglighet (WCAG)
-- [ ] Loggning och övervakning
+- [ ] Driftsättning utan kostnad (Render och Neon, se docs/deploy.md)
+- [x] Genomgång av tillgänglighet (WCAG)
+- [x] Loggning och övervakning
 - [ ] README med arkitekturbeslut
 - [ ] Kort demovideo
