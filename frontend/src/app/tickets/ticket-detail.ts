@@ -60,9 +60,7 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
           </button>
         </form>
 
-        @if (saved()) {
-          <p role="status" class="mt-2 text-sm text-green-800">Ärendet är sparat.</p>
-        }
+        <p role="status" class="mt-2 text-sm text-green-800">{{ saved() ? 'Ärendet är sparat.' : '' }}</p>
 
         <section aria-labelledby="reply-heading" class="mt-8">
           <h2 id="reply-heading" class="font-semibold">Svarsförslag</h2>
