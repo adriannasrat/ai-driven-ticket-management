@@ -49,6 +49,9 @@ var app = builder.Build();
 
 await Seed.RunAsync(app.Services);
 
+// I containern ligger Angular-appen i wwwroot. Okända sökvägar går till index.html så att Angulars routing fungerar.
+app.UseDefaultFiles();
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -56,5 +59,6 @@ app.MapAuthEndpoints();
 app.MapTicketEndpoints();
 app.MapDashboardEndpoints();
 app.MapHealthChecks("/health");
+app.MapFallbackToFile("index.html");
 
 app.Run();
