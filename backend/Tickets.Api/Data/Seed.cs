@@ -12,10 +12,12 @@ namespace Tickets.Api.Data;
 
 public static class Seed
 {
-    // Skapar databasen, rollerna, ett testkonto per roll och kunskapsbasen. Körs bara i utvecklingsläge.
+    // Uppdaterar databasen och skapar rollerna och kunskapsbasen. Testkonton och demoärenden
+    // skapas bara när inställningarna SeedTestAccounts och SeedDemoData är påslagna.
     public static async Task RunAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
+        var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
@@ -28,7 +30,7 @@ public static class Seed
                 await roleManager.CreateAsync(new IdentityRole(role));
         }
 
-        foreach (var role in Roles.All)
+        foreach (var role in Roles.All.Where(_ => config.GetValue<bool>("SeedTestAccounts")))
         {
             var email = $"{role.ToLower()}@example.com";
             if (await userManager.FindByEmailAsync(email) is not null) continue;
@@ -40,7 +42,7 @@ public static class Seed
 
         await SeedKnowledgeBaseAsync(db, scope.ServiceProvider.GetRequiredService<IEmbedder>());
 
-        if (scope.ServiceProvider.GetRequiredService<IConfiguration>().GetValue<bool>("SeedDemoData"))
+        if (config.GetValue<bool>("SeedDemoData"))
             await SeedDemoTicketsAsync(db, await userManager.FindByEmailAsync("user@example.com"));
     }
 

@@ -40,14 +40,14 @@ builder.Services.AddScoped<ITicketClassifier, GeminiTicketClassifier>();
 builder.Services.AddScoped<KnowledgeSearch>();
 builder.Services.AddScoped<IReplyWriter, GeminiReplyWriter>();
 
+builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-    await Seed.RunAsync(app.Services);
+await Seed.RunAsync(app.Services);
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -55,5 +55,6 @@ app.UseAuthorization();
 app.MapAuthEndpoints();
 app.MapTicketEndpoints();
 app.MapDashboardEndpoints();
+app.MapHealthChecks("/health");
 
 app.Run();
