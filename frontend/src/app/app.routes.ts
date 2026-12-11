@@ -7,9 +7,9 @@ import { TicketDetail } from './tickets/ticket-detail';
 import { TicketList } from './tickets/ticket-list';
 
 export const routes: Routes = [
-  { path: 'login', component: Login },
-  { path: '', component: TicketList, canActivate: [authGuard] },
-  { path: 'new', component: NewTicket, canActivate: [authGuard] },
-  { path: 'tickets/:id', component: TicketDetail, canActivate: [authGuard] },
-  { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
+  { path: 'login', component: Login, title: 'Logga in – Felanmälan' },
+  { path: '', component: TicketList, title: 'Ärenden – Felanmälan', canActivate: [authGuard] },
+  { path: 'new', component: NewTicket, title: 'Nytt ärende – Felanmälan', canActivate: [authGuard] },
+  { path: 'tickets/:id', component: TicketDetail, title: 'Ärende – Felanmälan', canActivate: [authGuard] },
+  { path: 'dashboard', component: Dashboard, title: 'Översikt – Felanmälan', canActivate: [authGuard] },
 ];
