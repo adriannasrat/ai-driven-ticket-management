@@ -51,6 +51,7 @@ import { categories, priorities, statuses, Ticket } from './ticket';
       <button type="submit" class="rounded border bg-white px-4 py-2 font-medium hover:bg-gray-100">Filtrera</button>
     </form>
 
+    <div class="overflow-x-auto">
     <table class="w-full border bg-white text-left text-sm">
       <thead class="bg-gray-100">
         <tr>
@@ -75,6 +76,7 @@ import { categories, priorities, statuses, Ticket } from './ticket';
         }
       </tbody>
     </table>
+    </div>
   `,
 })
 export class TicketList {
