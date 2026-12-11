@@ -1,4 +1,4 @@
-<a href="#main" class="sr-only rounded bg-white p-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2">Hoppa till innehållet</a>
+<a href="#main" (click)="$event.preventDefault(); focusMain()" class="sr-only rounded bg-white p-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2">Hoppa till innehållet</a>
 
 <header class="border-b bg-white">
   <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 p-4">

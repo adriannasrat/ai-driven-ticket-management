@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from './auth/auth.service';
 
 @Component({
@@ -10,6 +11,18 @@ import { AuthService } from './auth/auth.service';
 export class App {
   protected auth = inject(AuthService);
   private router = inject(Router);
+
+  // Efter ett sidbyte flyttas fokus till innehållet, så att skärmläsare börjar läsa den nya sidan.
+  constructor() {
+    this.router.events
+      .pipe(filter((e) => e instanceof NavigationEnd))
+      .subscribe(() => setTimeout(() => this.focusMain()));
+  }
+
+  // Länken "Hoppa till innehållet" kan inte använda #main direkt, eftersom <base href="/"> då skickar till startsidan.
+  focusMain() {
+    document.getElementById('main')?.focus();
+  }
 
   logout() {
     this.auth.logout();
