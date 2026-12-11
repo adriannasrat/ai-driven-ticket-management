@@ -65,9 +65,12 @@ public class GeminiClient(HttpClient http, IConfiguration config, ILogger<Gemini
         request.Headers.Add("x-goog-api-key", apiKey);
         request.Headers.Add("Api-Revision", "2026-05-20");
 
+        var started = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {
             using var response = await http.SendAsync(request);
+            logger.LogInformation("Gemini {Path} svarade {Status} efter {Milliseconds} ms",
+                path, (int)response.StatusCode, (int)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
             if (!response.IsSuccessStatusCode)
             {
                 logger.LogWarning("Gemini svarade {Status}: {Body}",

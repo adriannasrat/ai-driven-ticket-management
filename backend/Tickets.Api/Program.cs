@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.HttpLogging;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -40,6 +41,13 @@ builder.Services.AddScoped<ITicketClassifier, GeminiTicketClassifier>();
 builder.Services.AddScoped<KnowledgeSearch>();
 builder.Services.AddScoped<IReplyWriter, GeminiReplyWriter>();
 
+// En loggrad per anrop med metod, sökväg, statuskod och tid. Inga headers eller innehåll loggas.
+builder.Services.AddHttpLogging(options =>
+{
+    options.LoggingFields = HttpLoggingFields.RequestMethod | HttpLoggingFields.RequestPath |
+        HttpLoggingFields.ResponseStatusCode | HttpLoggingFields.Duration;
+    options.CombineLogs = true;
+});
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 builder.Services.AddValidation();
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -48,6 +56,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 var app = builder.Build();
 
 await Seed.RunAsync(app.Services);
+
+app.UseHttpLogging();
 
 // I containern ligger Angular-appen i wwwroot. Okända sökvägar går till index.html så att Angulars routing fungerar.
 app.UseDefaultFiles();
