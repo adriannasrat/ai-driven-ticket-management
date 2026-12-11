@@ -10,7 +10,7 @@ Ett system för felanmälan i fastigheter. Användare skickar in ärenden och ha
 - **RAG:** Handläggaren kan be om ett svarsförslag. Ärendet görs om till en vektor med Gemini, pgvector hittar de mest liknande artiklarna i kunskapsbasen och Gemini skriver ett svar utifrån dem. Artiklarna som svaret bygger på visas som källor.
 - **Dashboard:** Handläggare ser antal ärenden per status och kategori, svarstider och hur ofta AI:ns förslag stod sig vid granskning. Lokalt fylls databasen med påhittade demoärenden (inställningen `SeedDemoData`).
 - **Tester:** xUnit-integrationstester mot en riktig PostgreSQL via Testcontainers
-- **Drift:** En Docker-image med både API och Angular, CI i GitHub Actions och gratis driftsättning enligt [docs/deploy.md](docs/deploy.md)
+- **Drift:** En Docker-image med både API och Angular, CI i GitHub Actions och gratis driftsättning med Render och Neon
 
 ## Arkitektur
 

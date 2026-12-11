@@ -36,7 +36,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 
 ## Steg 5: Finputs
 
-- [ ] Driftsättning utan kostnad (Render och Neon, se docs/deploy.md)
+- [ ] Driftsättning utan kostnad (Render och Neon)
 - [x] Genomgång av tillgänglighet (WCAG)
 - [x] Loggning och övervakning
 - [x] README med arkitekturbeslut
