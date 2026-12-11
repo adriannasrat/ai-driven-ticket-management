@@ -1,18 +1,20 @@
+<a href="#main" class="sr-only rounded bg-white p-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2">Hoppa till innehållet</a>
+
 <header class="border-b bg-white">
   <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 p-4">
     <a routerLink="/" class="text-lg font-semibold">Felanmälan</a>
     @if (auth.user(); as user) {
-      <div class="flex flex-wrap items-center gap-4 text-sm">
+      <nav aria-label="Huvudmeny" class="flex flex-wrap items-center gap-4 text-sm">
         @if (auth.isAgent()) {
           <a routerLink="/dashboard" class="underline">Översikt</a>
         }
         <span>{{ user.email }}</span>
         <button type="button" (click)="logout()" class="underline">Logga ut</button>
-      </div>
+      </nav>
     }
   </div>
 </header>
 
-<main class="mx-auto max-w-5xl p-4">
+<main id="main" tabindex="-1" class="mx-auto max-w-5xl p-4 focus:outline-none">
   <router-outlet />
 </main>
