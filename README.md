@@ -10,6 +10,35 @@ Ett system för felanmälan i fastigheter. Användare skickar in ärenden och ha
 - **RAG:** Handläggaren kan be om ett svarsförslag. Ärendet görs om till en vektor med Gemini, pgvector hittar de mest liknande artiklarna i kunskapsbasen och Gemini skriver ett svar utifrån dem. Artiklarna som svaret bygger på visas som källor.
 - **Dashboard:** Handläggare ser antal ärenden per status och kategori, svarstider och hur ofta AI:ns förslag stod sig vid granskning. Lokalt fylls databasen med påhittade demoärenden (inställningen `SeedDemoData`).
 - **Tester:** xUnit-integrationstester mot en riktig PostgreSQL via Testcontainers
+- **Drift:** En Docker-image med både API och Angular, CI i GitHub Actions och gratis driftsättning enligt [docs/deploy.md](docs/deploy.md)
+
+## Arkitektur
+
+```
+Angular ──HTTP/JSON──▶ ASP.NET Core API ──EF Core──▶ PostgreSQL + pgvector
+                              │
+                              └──HTTPS──▶ Gemini (klassificering, vektorer, svarsförslag)
+```
+
+Backend är uppdelad efter funktion i stället för efter lager: `Auth`, `Tickets`, `Ai`, `Knowledge`, `Dashboard` och `Data`. Varje mapp innehåller sina endpoints, modeller och tjänster.
+
+## Arkitekturbeslut
+
+- **Minimal API i stället för controllers.** Varje funktion får en enda fil med sina endpoints, utan klasser som bara vidarebefordrar anrop.
+- **pgvector i stället för en separat vektordatabas.** Ärenden och kunskapsartiklar ligger i samma PostgreSQL. Det blir en tjänst mindre att driva, och vektorsökningen testas med samma Testcontainers-databas som resten.
+- **AI:n föreslår, människan bestämmer.** AI:ns kategori och prioritet sparas separat från handläggarens beslut. Det gör att dashboarden kan mäta hur ofta AI:n hade rätt.
+- **AI-fel stoppar aldrig flödet.** Alla anrop till Gemini går via `GeminiClient`, som returnerar `null` vid fel eller när gratisgränsen är nådd. Ärenden skapas ändå, och svarsförslag ger ett tydligt felmeddelande (HTTP 503).
+- **Källorna styrs av backend.** Gemini får bara skriva svar utifrån de artiklar som vektorsökningen hittade. Bara de artiklarna kan visas som källor, även om modellen hittar på ett id.
+- **Gränssnitt för AI-tjänsterna.** `ITicketClassifier`, `IEmbedder` och `IReplyWriter` byts mot förutsägbara fejkversioner i testerna, så att de körs utan nätverk och utan API-nyckel.
+- **Allt ska vara gratis.** Gemini, Neon och Render används på gratisnivåer utan betalkort. Hellre att en tjänst slutar svara tills nästa månad än att något kostar pengar.
+
+## Tillgänglighet
+
+Gränssnittet följer WCAG 2.1 nivå AA så långt det gäller appen: etiketter på alla formulärfält, en egen sidtitel per sida, en länk för att hoppa till innehållet, en tydlig fokusmarkering och fokus som flyttas till innehållet vid sidbyte. Status- och felmeddelanden läses upp av skärmläsare, och dashboardens diagram är riktiga tabeller som kan läsas utan att se staplarna.
+
+## Loggning
+
+Varje anrop loggas med metod, sökväg, statuskod och tid. Anrop till Gemini loggas med svarstid och statuskod. I produktion skrivs loggarna som JSON. `/health` visar om appen och databasen svarar.
 
 ## Kom igång
 

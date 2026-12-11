@@ -39,5 +39,5 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 - [ ] Driftsättning utan kostnad (Render och Neon, se docs/deploy.md)
 - [x] Genomgång av tillgänglighet (WCAG)
 - [x] Loggning och övervakning
-- [ ] README med arkitekturbeslut
+- [x] README med arkitekturbeslut
 - [ ] Kort demovideo
