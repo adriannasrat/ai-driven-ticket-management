@@ -34,7 +34,7 @@ Backend är uppdelad efter funktion i stället för efter lager: `Auth`, `Ticket
 
 ## Tillgänglighet
 
-Gränssnittet följer WCAG 2.1 nivå AA så långt det gäller appen: etiketter på alla formulärfält, en egen sidtitel per sida, en länk för att hoppa till innehållet, en tydlig fokusmarkering och fokus som flyttas till innehållet vid sidbyte. Status- och felmeddelanden läses upp av skärmläsare, och dashboardens diagram är riktiga tabeller som kan läsas utan att se staplarna.
+Gränssnittet är genomgånget mot WCAG 2.1 nivå AA. Det har etiketter på alla formulärfält, en egen sidtitel per sida, en länk för att hoppa till innehållet, en tydlig fokusmarkering och fokus som flyttas till innehållet vid sidbyte. Status- och felmeddelanden läses upp av skärmläsare, och dashboardens diagram är riktiga tabeller som kan läsas utan att se staplarna.
 
 ## Loggning
 
