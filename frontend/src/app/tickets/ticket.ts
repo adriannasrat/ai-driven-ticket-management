@@ -10,6 +10,8 @@ export interface Ticket {
   aiCategory: string | null;
   aiPriority: string | null;
   reviewedAt: string | null;
+  reply: string | null;
+  repliedAt: string | null;
 }
 
 // Svenska namn för värdena som API:t skickar.
