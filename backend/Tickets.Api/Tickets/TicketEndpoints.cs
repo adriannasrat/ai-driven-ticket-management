@@ -14,11 +14,14 @@ public record CreateTicketRequest(
 
 public record UpdateTicketRequest(Category Category, Priority Priority, Status Status);
 
+public record SendReplyRequest([Required, MaxLength(4000)] string Text);
+
 public record TicketDto(
     int Id, string Title, string Description,
     Category Category, Priority Priority, Status Status,
     DateTime CreatedAt, string CreatedBy,
-    Category? AiCategory, Priority? AiPriority, DateTime? ReviewedAt);
+    Category? AiCategory, Priority? AiPriority, DateTime? ReviewedAt,
+    string? Reply, DateTime? RepliedAt);
 
 public record SourceDto(int Id, string Title, string Content);
 
@@ -90,6 +93,18 @@ public static class TicketEndpoints
             return Results.NoContent();
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
 
+        // Handläggaren skickar ett svar till användaren, ofta utgående från AI:ns förslag.
+        group.MapPost("/{id:int}/reply", async (int id, SendReplyRequest request, AppDbContext db) =>
+        {
+            var ticket = await db.Tickets.FindAsync(id);
+            if (ticket is null) return Results.NotFound();
+
+            ticket.Reply = request.Text;
+            ticket.RepliedAt = DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            return Results.NoContent();
+        }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
+
         // RAG: hitta relevanta artiklar, låt AI:n skriva ett svar utifrån dem och visa vilka artiklar som användes.
         group.MapPost("/{id:int}/suggested-reply", async (
             int id, AppDbContext db, KnowledgeSearch search, IReplyWriter writer) =>
@@ -125,5 +140,6 @@ public static class TicketEndpoints
     private static TicketDto ToDto(Ticket t) => new(
         t.Id, t.Title, t.Description, t.Category, t.Priority, t.Status,
         t.CreatedAt, t.CreatedBy!.Email!,
-        t.AiCategory, t.AiPriority, t.ReviewedAt);
+        t.AiCategory, t.AiPriority, t.ReviewedAt,
+        t.Reply, t.RepliedAt);
 }
