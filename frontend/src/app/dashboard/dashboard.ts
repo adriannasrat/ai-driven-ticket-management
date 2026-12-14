@@ -14,6 +14,7 @@ interface DashboardData {
   averageResponseHours: number | null;
   medianResponseHours: number | null;
   aiAccuracy: { reviewed: number; categoryCorrect: number; priorityCorrect: number; bothCorrect: number };
+  replies: { sent: number; fromAi: number; fromAiUnchanged: number };
 }
 
 interface Bar {
@@ -28,7 +29,7 @@ interface Bar {
     <h1 class="mb-4 text-2xl font-semibold">Översikt</h1>
 
     @if (data(); as d) {
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         <div class="rounded border bg-white p-4">
           <p class="text-sm text-gray-700">Ärenden totalt</p>
           <p class="text-3xl font-semibold">{{ d.total }}</p>
@@ -48,12 +49,18 @@ interface Bar {
           <p class="text-3xl font-semibold">{{ percent(d.aiAccuracy.priorityCorrect) }}</p>
           <p class="text-sm text-gray-700">{{ d.aiAccuracy.priorityCorrect }} av {{ d.aiAccuracy.reviewed }}</p>
         </div>
+        <div class="rounded border bg-white p-4">
+          <p class="text-sm text-gray-700">AI-svar skickade oförändrade</p>
+          <p class="text-3xl font-semibold">{{ share(d.replies.fromAiUnchanged, d.replies.fromAi) }}</p>
+          <p class="text-sm text-gray-700">{{ d.replies.fromAiUnchanged }} av {{ d.replies.fromAi }}</p>
+        </div>
       </div>
 
       <p class="mt-2 text-sm text-gray-700">
         Svarstid är tiden från att ärendet skapades tills en handläggare granskade det.
         AI-träffsäkerheten räknas på granskade ärenden som hade ett AI-förslag.
         Både kategori och prioritet var rätt i {{ percent(d.aiAccuracy.bothCorrect) }} av fallen.
+        Av {{ d.replies.sent }} skickade svar utgick {{ d.replies.fromAi }} från ett AI-förslag.
       </p>
 
       <div class="mt-6 grid gap-6 md:grid-cols-2">
@@ -109,8 +116,11 @@ export class Dashboard {
   }
 
   percent(correct: number) {
-    const reviewed = this.data()?.aiAccuracy.reviewed ?? 0;
-    return reviewed ? `${Math.round((correct / reviewed) * 100)} %` : '–';
+    return this.share(correct, this.data()?.aiAccuracy.reviewed ?? 0);
+  }
+
+  share(part: number, total: number) {
+    return total ? `${Math.round((part / total) * 100)} %` : '–';
   }
 
   formatHours(hours: number | null) {
