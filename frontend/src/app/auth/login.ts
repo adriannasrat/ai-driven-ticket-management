@@ -7,29 +7,48 @@ import { AuthService } from './auth.service';
   selector: 'app-login',
   imports: [FormsModule],
   template: `
-    <form (ngSubmit)="submit()" class="mx-auto mt-12 max-w-sm space-y-4 rounded-lg border bg-white p-6">
-      <h1 class="text-xl font-semibold">Logga in</h1>
+    <div class="grid min-h-screen lg:grid-cols-[5fr_6fr]">
+      <section class="flex flex-col justify-between gap-10 bg-brand px-6 py-8 text-white sm:px-12 lg:py-12">
+        <p class="flex items-center gap-3 text-lg font-semibold">
+          <span class="grid size-9 place-items-center rounded-lg bg-white text-brand" aria-hidden="true">F</span>
+          Felanmälan
+        </p>
+        <div class="max-w-md">
+          <p class="text-3xl leading-tight font-semibold sm:text-4xl">Anmäl fel i bostaden och följ ärendet tills det är löst.</p>
+          <p class="mt-4 text-brand-tint">AI sorterar varje anmälan och föreslår svar, och en handläggare bestämmer alltid.</p>
+        </div>
+        <p class="hidden text-sm text-brand-tint lg:block">Ett portfolioprojekt med påhittad data.</p>
+      </section>
 
-      <div>
-        <label for="email" class="block text-sm font-medium">E-post</label>
-        <input id="email" name="email" type="email" autocomplete="username" required
-               [(ngModel)]="email" class="mt-1 w-full rounded border p-2" />
+      <div class="flex items-center justify-center px-6 py-12">
+        <form (ngSubmit)="submit()" class="w-full max-w-sm space-y-5">
+          <h1 class="text-2xl font-semibold">Logga in</h1>
+
+          <div>
+            <label for="email" class="label">E-post</label>
+            <input id="email" name="email" type="email" autocomplete="username" required
+                   [(ngModel)]="email" class="field" />
+          </div>
+
+          <div>
+            <label for="password" class="label">Lösenord</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required
+                   [(ngModel)]="password" class="field" />
+          </div>
+
+          @if (error()) {
+            <p role="alert" class="text-sm text-urgent">{{ error() }}</p>
+          }
+
+          <button type="submit" class="btn-primary w-full">Logga in</button>
+
+          <div class="rounded-lg bg-brand-tint p-4 text-sm">
+            <p class="font-medium">Testkonton</p>
+            <p class="mt-1 text-muted">user@, agent@ eller admin@example.com med lösenordet Password123!</p>
+          </div>
+        </form>
       </div>
-
-      <div>
-        <label for="password" class="block text-sm font-medium">Lösenord</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required
-               [(ngModel)]="password" class="mt-1 w-full rounded border p-2" />
-      </div>
-
-      @if (error()) {
-        <p role="alert" class="text-sm text-red-700">{{ error() }}</p>
-      }
-
-      <button type="submit" class="w-full rounded bg-blue-700 p-2 font-medium text-white hover:bg-blue-800">
-        Logga in
-      </button>
-    </form>
+    </div>
   `,
 })
 export class Login {
