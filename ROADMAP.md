@@ -27,12 +27,14 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 - [x] Vektorsökning med pgvector
 - [x] Svarsförslag baserat på de mest relevanta artiklarna
 - [x] Källhänvisning som visar vilka artiklar svaret bygger på
+- [x] Handläggaren redigerar förslaget och skickar svaret till användaren
 
 ## Steg 4: Dashboard
 
 - [x] Antal ärenden per kategori och status
 - [x] Svarstider
 - [x] Hur ofta AI:ns förslag godkändes utan ändring
+- [x] Hur ofta AI:ns svarsförslag skickades utan ändring
 
 ## Steg 5: Finputs
 
