@@ -258,6 +258,9 @@ namespace Tickets.Api.Data.Migrations
                     b.Property<string>("AiPriority")
                         .HasColumnType("text");
 
+                    b.Property<string>("AiReply")
+                        .HasColumnType("text");
+
                     b.Property<string>("Category")
                         .IsRequired()
                         .HasColumnType("text");

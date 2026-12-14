@@ -117,6 +117,9 @@ public static class TicketEndpoints
             if (suggestion is null)
                 return Results.Problem("AI:n kunde inte ge något svarsförslag just nu.", statusCode: 503);
 
+            ticket.AiReply = suggestion.Reply;
+            await db.SaveChangesAsync();
+
             // Bara artiklar som faktiskt hämtades räknas som källor, även om AI:n skulle ange något annat id.
             var sources = articles!
                 .Where(a => suggestion.UsedArticleIds.Contains(a.Id))

@@ -9,13 +9,17 @@ public record CountDto(string Key, int Count);
 // Hur ofta AI:ns förslag stod sig när en handläggare granskade ärendet.
 public record AiAccuracyDto(int Reviewed, int CategoryCorrect, int PriorityCorrect, int BothCorrect);
 
+// Hur många svar som skickats, och hur många av dem som var AI:ns förslag utan ändringar.
+public record ReplyStatsDto(int Sent, int FromAi, int FromAiUnchanged);
+
 public record DashboardDto(
     int Total,
     List<CountDto> ByStatus,
     List<CountDto> ByCategory,
     double? AverageResponseHours,
     double? MedianResponseHours,
-    AiAccuracyDto AiAccuracy);
+    AiAccuracyDto AiAccuracy,
+    ReplyStatsDto Replies);
 
 public static class DashboardEndpoints
 {
@@ -24,7 +28,7 @@ public static class DashboardEndpoints
         app.MapGet("/api/dashboard", async (AppDbContext db) =>
         {
             var tickets = await db.Tickets
-                .Select(t => new { t.Status, t.Category, t.Priority, t.AiCategory, t.AiPriority, t.CreatedAt, t.ReviewedAt })
+                .Select(t => new { t.Status, t.Category, t.Priority, t.AiCategory, t.AiPriority, t.CreatedAt, t.ReviewedAt, t.Reply, t.AiReply })
                 .ToListAsync();
 
             // Svarstid = tiden från att ärendet skapades tills en handläggare granskade det.
@@ -35,6 +39,8 @@ public static class DashboardEndpoints
                 .ToList();
 
             // Bara granskade ärenden med ett AI-förslag räknas, annars finns inget att jämföra med.
+            var replied = tickets.Where(t => t.Reply != null).ToList();
+
             var reviewedWithAi = tickets.Where(t => t.ReviewedAt != null && t.AiCategory != null).ToList();
 
             return new DashboardDto(
@@ -47,7 +53,11 @@ public static class DashboardEndpoints
                     reviewedWithAi.Count,
                     reviewedWithAi.Count(t => t.AiCategory == t.Category),
                     reviewedWithAi.Count(t => t.AiPriority == t.Priority),
-                    reviewedWithAi.Count(t => t.AiCategory == t.Category && t.AiPriority == t.Priority)));
+                    reviewedWithAi.Count(t => t.AiCategory == t.Category && t.AiPriority == t.Priority)),
+                new ReplyStatsDto(
+                    replied.Count,
+                    replied.Count(t => t.AiReply != null),
+                    replied.Count(t => t.AiReply != null && t.Reply!.Trim() == t.AiReply.Trim())));
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
     }
 

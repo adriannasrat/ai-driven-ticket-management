@@ -24,8 +24,9 @@ public class Ticket
     // Sätts när en handläggare har granskat ärendet, alltså godkänt eller ändrat AI:ns förslag.
     public DateTime? ReviewedAt { get; set; }
 
-    // Svaret som handläggaren skickade till användaren.
+    // Svaret som handläggaren skickade till användaren, och AI:ns senaste förslag att jämföra med.
     public string? Reply { get; set; }
+    public string? AiReply { get; set; }
     public DateTime? RepliedAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public required string CreatedById { get; set; }
