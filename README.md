@@ -2,6 +2,8 @@
 
 Ett system för felanmälan i fastigheter. Användare skickar in ärenden och handläggare hanterar dem.
 
+**Testa appen:** https://ai-driven-ticket-management.onrender.com (första besöket kan ta en minut, eftersom gratistjänsten somnar när den inte används)
+
 ## Teknik
 
 - **Backend:** ASP.NET Core 10 (minimal API), Entity Framework Core, PostgreSQL
