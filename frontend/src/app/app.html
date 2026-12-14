@@ -11,13 +11,13 @@
         </a>
 
         <nav aria-label="Huvudmeny" class="flex flex-wrap gap-1 lg:mt-10 lg:flex-col">
-          <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="bg-white/15"
-             ariaCurrentWhenActive="page" class="rounded-lg px-3 py-2 hover:bg-white/10">Ärenden</a>
-          <a routerLink="/new" routerLinkActive="bg-white/15" ariaCurrentWhenActive="page"
-             class="rounded-lg px-3 py-2 hover:bg-white/10">Nytt ärende</a>
+          <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="bg-brand-dark font-semibold"
+             ariaCurrentWhenActive="page" class="rounded-lg px-3 py-2 hover:bg-brand-dark">Ärenden</a>
+          <a routerLink="/new" routerLinkActive="bg-brand-dark font-semibold" ariaCurrentWhenActive="page"
+             class="rounded-lg px-3 py-2 hover:bg-brand-dark">Nytt ärende</a>
           @if (auth.isAgent()) {
-            <a routerLink="/dashboard" routerLinkActive="bg-white/15" ariaCurrentWhenActive="page"
-               class="rounded-lg px-3 py-2 hover:bg-white/10">Översikt</a>
+            <a routerLink="/dashboard" routerLinkActive="bg-brand-dark font-semibold" ariaCurrentWhenActive="page"
+               class="rounded-lg px-3 py-2 hover:bg-brand-dark">Översikt</a>
           }
         </nav>
       </div>
