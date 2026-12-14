@@ -57,7 +57,8 @@ var app = builder.Build();
 
 await Seed.RunAsync(app.Services);
 
-app.UseHttpLogging();
+// Render anropar /health ofta, så de anropen loggas inte för att inte dränka de andra loggraderna.
+app.UseWhen(context => context.Request.Path != "/health", branch => branch.UseHttpLogging());
 
 // I containern ligger Angular-appen i wwwroot. Okända sökvägar går till index.html så att Angulars routing fungerar.
 app.UseDefaultFiles();
