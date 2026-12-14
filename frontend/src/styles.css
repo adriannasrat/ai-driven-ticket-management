@@ -1,11 +1,51 @@
+@import '@fontsource/poppins/400.css';
+@import '@fontsource/poppins/500.css';
+@import '@fontsource/poppins/600.css';
 @import 'tailwindcss';
 
+/* Färger och typsnitt från designriktningen: blå primärfärg, mörkblå text och Poppins. */
+@theme {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #036bd6;
+  --color-brand-dark: #0256ad;
+  --color-brand-soft: #cde1f7;
+  --color-brand-tint: #e6f0fb;
+  --color-ink: #012040;
+  --color-muted: #4b5b70;
+  --color-line: #e3e7ed;
+  --color-canvas: #f4f6f9;
+  --color-urgent: #c31f1f;
+}
+
 body {
-  @apply bg-gray-50 text-gray-900;
+  @apply bg-canvas font-sans text-ink antialiased;
 }
 
 /* Tydlig fokusmarkering för tangentbordsanvändare (WCAG 2.4.7). */
 :focus-visible {
-  outline: 3px solid var(--color-blue-700);
+  outline: 3px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+@layer components {
+  .field {
+    @apply mt-1 w-full rounded-lg border border-line bg-white px-3 py-2 text-ink;
+  }
+
+  .label {
+    @apply block text-sm font-medium;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 font-medium text-white hover:bg-brand-dark disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-brand-soft bg-white px-4 py-2 font-medium text-brand-dark hover:bg-brand-tint disabled:opacity-50;
+  }
+
+  .panel {
+    @apply rounded-xl border border-line bg-white p-5;
+  }
 }
