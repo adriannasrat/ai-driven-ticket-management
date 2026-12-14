@@ -4,117 +4,139 @@ import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { StatusBadge } from './status-badge';
 import { categories, priorities, statuses, SuggestedReply, Ticket } from './ticket';
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe],
+  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, StatusBadge],
   template: `
-    <a routerLink="/" class="text-sm underline">Tillbaka till ärenden</a>
+    <a routerLink="/" class="text-sm text-muted underline underline-offset-4">Tillbaka till ärenden</a>
 
     @if (ticket(); as t) {
-      <h1 class="mt-2 text-2xl font-semibold">{{ t.title }}</h1>
-      <p class="text-sm text-gray-600">{{ t.createdBy }}, {{ t.createdAt | date: 'yyyy-MM-dd HH:mm' }}</p>
-      <p class="mt-4 whitespace-pre-line rounded border bg-white p-4">{{ t.description }}</p>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-semibold">{{ t.title }}</h1>
+        <app-status-badge [status]="t.status" />
+      </div>
+      <p class="mt-1 text-sm text-muted">Ärende {{ t.id }}, anmält {{ t.createdAt | date: 'yyyy-MM-dd HH:mm' }} av {{ t.createdBy }}</p>
 
-      @if (auth.isAgent()) {
-        <section aria-labelledby="ai-heading" class="mt-6 rounded border border-blue-200 bg-blue-50 p-4">
-          <h2 id="ai-heading" class="font-semibold">AI-förslag</h2>
-          @if (t.aiCategory && t.aiPriority) {
-            <p>Kategori: {{ categories[t.aiCategory] }}, prioritet: {{ priorities[t.aiPriority] }}</p>
+      <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+        <div class="space-y-6">
+          <section aria-labelledby="description-heading" class="panel">
+            <h2 id="description-heading" class="font-semibold">Beskrivning</h2>
+            <p class="mt-2 whitespace-pre-line">{{ t.description }}</p>
+          </section>
+
+          @if (auth.isAgent()) {
+            <section aria-labelledby="reply-heading" class="panel">
+              <div class="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="reply-heading" class="font-semibold">Svar till användaren</h2>
+                @if (t.repliedAt) {
+                  <p class="text-sm text-muted">Senast skickat {{ t.repliedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
+                }
+              </div>
+
+              <form (ngSubmit)="sendReply()" class="mt-3">
+                <label for="reply" class="label">Svar</label>
+                <textarea id="reply" name="reply" required maxlength="4000" rows="6" [(ngModel)]="replyText" class="field"></textarea>
+                <div class="mt-3 flex flex-wrap gap-3">
+                  <button type="button" (click)="suggestReply()" [disabled]="loadingReply()" class="btn-secondary">
+                    {{ loadingReply() ? 'Hämtar förslag...' : 'Föreslå svar' }}
+                  </button>
+                  <button type="submit" class="btn-primary">Skicka svar</button>
+                </div>
+              </form>
+
+              <p role="status" class="mt-2 text-sm text-[#11733a]">{{ replySent() ? 'Svaret är skickat.' : '' }}</p>
+
+              <div aria-live="polite">
+                @if (replyError()) {
+                  <p role="alert" class="mt-2 text-sm text-urgent">{{ replyError() }}</p>
+                }
+                @if (suggestion(); as r) {
+                  <h3 class="mt-4 text-sm font-semibold">Källor för AI:ns förslag</h3>
+                  @for (source of r.sources; track source.id) {
+                    <details class="mt-2 rounded-lg bg-brand-tint px-3 py-2 text-sm">
+                      <summary class="cursor-pointer font-medium">{{ source.title }}</summary>
+                      <p class="mt-2 text-muted">{{ source.content }}</p>
+                    </details>
+                  } @empty {
+                    <p class="mt-1 text-sm text-muted">Förslaget bygger inte på någon artikel i kunskapsbasen.</p>
+                  }
+                }
+              </div>
+            </section>
           } @else {
-            <p>AI:n gav inget förslag för det här ärendet.</p>
+            <section aria-labelledby="answer-heading" class="panel">
+              <h2 id="answer-heading" class="font-semibold">Svar från handläggaren</h2>
+              @if (t.reply) {
+                <p class="mt-2 whitespace-pre-line">{{ t.reply }}</p>
+                <p class="mt-3 text-sm text-muted">Skickat {{ t.repliedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
+              } @else {
+                <p class="mt-2 text-muted">Inget svar ännu. Svaret visas här när en handläggare har tittat på ärendet.</p>
+              }
+            </section>
           }
-          @if (t.reviewedAt) {
-            <p class="text-sm text-gray-700">Granskat {{ t.reviewedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
-          }
-        </section>
+        </div>
 
-        <form (ngSubmit)="save()" class="mt-6 flex flex-wrap items-end gap-3" aria-label="Granska ärende">
-          <div>
-            <label for="category" class="block text-sm font-medium">Kategori</label>
-            <select id="category" name="category" [(ngModel)]="form.category" class="rounded border p-2">
-              @for (c of categories | keyvalue: unsorted; track c.key) {
-                <option [value]="c.key">{{ c.value }}</option>
+        <aside class="space-y-6">
+          @if (auth.isAgent()) {
+            <section aria-labelledby="ai-heading" class="rounded-xl bg-brand p-5 text-white">
+              <h2 id="ai-heading" class="font-semibold">AI-förslag</h2>
+              @if (t.aiCategory && t.aiPriority) {
+                <dl class="mt-3 grid grid-cols-2 gap-3">
+                  <div><dt class="text-sm text-white">Kategori</dt><dd class="font-medium">{{ categories[t.aiCategory] }}</dd></div>
+                  <div><dt class="text-sm text-white">Prioritet</dt><dd class="font-medium">{{ priorities[t.aiPriority] }}</dd></div>
+                </dl>
+              } @else {
+                <p class="mt-2 text-white">AI:n gav inget förslag för det här ärendet.</p>
               }
-            </select>
-          </div>
-          <div>
-            <label for="priority" class="block text-sm font-medium">Prioritet</label>
-            <select id="priority" name="priority" [(ngModel)]="form.priority" class="rounded border p-2">
-              @for (p of priorities | keyvalue: unsorted; track p.key) {
-                <option [value]="p.key">{{ p.value }}</option>
-              }
-            </select>
-          </div>
-          <div>
-            <label for="status" class="block text-sm font-medium">Status</label>
-            <select id="status" name="status" [(ngModel)]="form.status" class="rounded border p-2">
-              @for (s of statuses | keyvalue: unsorted; track s.key) {
-                <option [value]="s.key">{{ s.value }}</option>
-              }
-            </select>
-          </div>
-          <button type="submit" class="rounded bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">
-            Spara
-          </button>
-        </form>
+              <p class="mt-3 text-sm text-white">
+                {{ t.reviewedAt ? 'Granskat ' + (t.reviewedAt | date: 'yyyy-MM-dd HH:mm') : 'Inte granskat än' }}
+              </p>
+            </section>
 
-        <p role="status" class="mt-2 text-sm text-green-800">{{ saved() ? 'Ärendet är sparat.' : '' }}</p>
-
-        <section aria-labelledby="reply-heading" class="mt-8">
-          <h2 id="reply-heading" class="font-semibold">Svar till användaren</h2>
-          @if (t.repliedAt) {
-            <p class="text-sm text-gray-700">Senast skickat {{ t.repliedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
-          }
-
-          <form (ngSubmit)="sendReply()" class="mt-2">
-            <label for="reply" class="block text-sm font-medium">Svar</label>
-            <textarea id="reply" name="reply" required maxlength="4000" rows="5" [(ngModel)]="replyText"
-                      class="mt-1 w-full rounded border bg-white p-2"></textarea>
-            <div class="mt-2 flex flex-wrap gap-3">
-              <button type="button" (click)="suggestReply()" [disabled]="loadingReply()"
-                      class="rounded border bg-white px-4 py-2 font-medium hover:bg-gray-100 disabled:opacity-50">
-                {{ loadingReply() ? 'Hämtar förslag...' : 'Föreslå svar' }}
-              </button>
-              <button type="submit" class="rounded bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">
-                Skicka svar
-              </button>
-            </div>
-          </form>
-
-          <p role="status" class="mt-2 text-sm text-green-800">{{ replySent() ? 'Svaret är skickat.' : '' }}</p>
-
-          <div aria-live="polite">
-            @if (replyError()) {
-              <p role="alert" class="mt-2 text-sm text-red-700">{{ replyError() }}</p>
-            }
-            @if (suggestion(); as r) {
-              <h3 class="mt-4 text-sm font-semibold">Källor för AI:ns förslag</h3>
-              @for (source of r.sources; track source.id) {
-                <details class="mt-1 rounded border bg-white p-2 text-sm">
-                  <summary class="cursor-pointer">{{ source.title }}</summary>
-                  <p class="mt-2">{{ source.content }}</p>
-                </details>
-              } @empty {
-                <p class="text-sm text-gray-700">Förslaget bygger inte på någon artikel i kunskapsbasen.</p>
-              }
-            }
-          </div>
-        </section>
-      } @else {
-        <p class="mt-4">Kategori: {{ categories[t.category] }}, prioritet: {{ priorities[t.priority] }}, status: {{ statuses[t.status] }}</p>
-
-        <section aria-labelledby="answer-heading" class="mt-6">
-          <h2 id="answer-heading" class="font-semibold">Svar från handläggaren</h2>
-          @if (t.reply) {
-            <p class="mt-2 whitespace-pre-line rounded border bg-white p-4">{{ t.reply }}</p>
-            <p class="text-sm text-gray-700">{{ t.repliedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
+            <form (ngSubmit)="save()" class="panel space-y-4" aria-labelledby="review-heading">
+              <h2 id="review-heading" class="font-semibold">Granska</h2>
+              <div>
+                <label for="category" class="label">Kategori</label>
+                <select id="category" name="category" [(ngModel)]="form.category" class="field">
+                  @for (c of categories | keyvalue: unsorted; track c.key) {
+                    <option [value]="c.key">{{ c.value }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label for="priority" class="label">Prioritet</label>
+                <select id="priority" name="priority" [(ngModel)]="form.priority" class="field">
+                  @for (p of priorities | keyvalue: unsorted; track p.key) {
+                    <option [value]="p.key">{{ p.value }}</option>
+                  }
+                </select>
+              </div>
+              <div>
+                <label for="status" class="label">Status</label>
+                <select id="status" name="status" [(ngModel)]="form.status" class="field">
+                  @for (s of statuses | keyvalue: unsorted; track s.key) {
+                    <option [value]="s.key">{{ s.value }}</option>
+                  }
+                </select>
+              </div>
+              <button type="submit" class="btn-primary w-full">Spara ärendet</button>
+              <p role="status" class="text-sm text-[#11733a]">{{ saved() ? 'Ärendet är sparat.' : '' }}</p>
+            </form>
           } @else {
-            <p class="mt-2">Inget svar ännu.</p>
+            <section aria-labelledby="facts-heading" class="panel">
+              <h2 id="facts-heading" class="font-semibold">Om ärendet</h2>
+              <dl class="mt-3 space-y-3">
+                <div><dt class="text-sm text-muted">Kategori</dt><dd class="font-medium">{{ categories[t.category] }}</dd></div>
+                <div><dt class="text-sm text-muted">Prioritet</dt><dd class="font-medium">{{ priorities[t.priority] }}</dd></div>
+                <div><dt class="text-sm text-muted">Status</dt><dd class="mt-1"><app-status-badge [status]="t.status" /></dd></div>
+              </dl>
+            </section>
           }
-        </section>
-      }
+        </aside>
+      </div>
     }
   `,
 })
