@@ -28,7 +28,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 - [x] Svarsförslag baserat på de mest relevanta artiklarna
 - [x] Källhänvisning som visar vilka artiklar svaret bygger på
 - [x] Handläggaren redigerar förslaget och skickar svaret till användaren
-- [x] Användaren ser när ett nytt svar har kommit
+- [x] Inkorg där användaren ser nya svar från handläggare
 
 ## Steg 4: Dashboard
 
