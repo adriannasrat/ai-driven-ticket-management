@@ -4,6 +4,7 @@ import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { InboxService } from '../inbox/inbox.service';
 import { StatusBadge } from './status-badge';
 import { categories, priorities, statuses, SuggestedReply, Ticket } from './ticket';
 
@@ -148,6 +149,7 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
 export class TicketDetail implements OnInit {
   private http = inject(HttpClient);
   protected auth = inject(AuthService);
+  private inbox = inject(InboxService);
 
   readonly id = input.required<string>();
   readonly categories = categories;
@@ -175,7 +177,7 @@ export class TicketDetail implements OnInit {
       // Användaren har nu sett svaret. Markeringen "Nytt" ligger kvar tills sidan lämnas.
       if (!this.auth.isAgent() && t.hasUnreadReply) {
         this.newReply.set(true);
-        this.http.post(`/api/tickets/${t.id}/reply/seen`, {}).subscribe();
+        this.http.post(`/api/tickets/${t.id}/reply/seen`, {}).subscribe(() => this.inbox.refresh());
       }
       this.form = { category: t.category, priority: t.priority, status: t.status };
       this.replyText ||= t.reply ?? '';

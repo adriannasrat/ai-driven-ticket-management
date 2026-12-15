@@ -1,6 +1,6 @@
 import { DatePipe, KeyValuePipe, LowerCasePipe } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
@@ -18,12 +18,6 @@ import { categories, priorities, statuses, Ticket } from './ticket';
       </div>
       <a routerLink="/new" class="btn-primary">Nytt ärende</a>
     </div>
-
-    @if (!auth.isAgent() && unreadCount()) {
-      <p role="status" class="mt-6 rounded-xl bg-brand px-5 py-4 font-medium text-white">
-        Du har {{ unreadCount() === 1 ? 'ett nytt svar' : unreadCount() + ' nya svar' }} från en handläggare. Öppna ärendet för att läsa.
-      </p>
-    }
 
     <div role="group" aria-label="Visa status" class="mt-8 flex gap-2 overflow-x-auto pb-1">
       <button type="button" (click)="setStatus('')" [attr.aria-pressed]="filter.status === ''"
@@ -101,7 +95,6 @@ export class TicketList {
 
   filter = { search: '', status: '', category: '', priority: '' };
   tickets = signal<Ticket[]>([]);
-  unreadCount = computed(() => this.tickets().filter((t) => t.hasUnreadReply).length);
 
   constructor() {
     this.load();
