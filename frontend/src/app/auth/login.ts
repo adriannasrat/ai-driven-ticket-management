@@ -17,7 +17,7 @@ import { AuthService } from './auth.service';
           <p class="text-3xl leading-tight font-semibold sm:text-4xl">Anmäl fel i bostaden och följ ärendet tills det är löst.</p>
           <p class="mt-4 text-white">AI föreslår vilken sorts fel det är, hur bråttom det är och ett svar. En handläggare kontrollerar alltid förslagen innan du får ett svar.</p>
         </div>
-        <p class="hidden text-sm text-white lg:block">Ett portfolioprojekt med påhittad data.</p>
+        <p class="hidden text-sm text-white lg:block">Demo av AI-driven felanmälan med RAG. Ärenden och konton är fiktiva.</p>
       </section>
 
       <div class="flex items-center justify-center px-6 py-12">
