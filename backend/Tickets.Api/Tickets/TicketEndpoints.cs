@@ -21,7 +21,7 @@ public record TicketDto(
     Category Category, Priority Priority, Status Status,
     DateTime CreatedAt, string CreatedBy,
     Category? AiCategory, Priority? AiPriority, DateTime? ReviewedAt,
-    string? Reply, DateTime? RepliedAt);
+    string? Reply, DateTime? RepliedAt, bool HasUnreadReply);
 
 public record SourceDto(int Id, string Title, string Content);
 
@@ -101,9 +101,22 @@ public static class TicketEndpoints
 
             ticket.Reply = request.Text;
             ticket.RepliedAt = DateTime.UtcNow;
+            ticket.ReplySeenAt = null;
             await db.SaveChangesAsync();
             return Results.NoContent();
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
+
+        // Användaren markerar svaret som läst genom att öppna sitt ärende. Handläggare påverkar inte markeringen.
+        group.MapPost("/{id:int}/reply/seen", async (int id, ClaimsPrincipal user, AppDbContext db) =>
+        {
+            var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+            var ticket = await db.Tickets.FirstOrDefaultAsync(t => t.Id == id && t.CreatedById == userId);
+            if (ticket is null) return Results.NotFound();
+
+            ticket.ReplySeenAt ??= DateTime.UtcNow;
+            await db.SaveChangesAsync();
+            return Results.NoContent();
+        });
 
         // RAG: hitta relevanta artiklar, låt AI:n skriva ett svar utifrån dem och visa vilka artiklar som användes.
         group.MapPost("/{id:int}/suggested-reply", async (
@@ -144,5 +157,5 @@ public static class TicketEndpoints
         t.Id, t.Title, t.Description, t.Category, t.Priority, t.Status,
         t.CreatedAt, t.CreatedBy!.Email!,
         t.AiCategory, t.AiPriority, t.ReviewedAt,
-        t.Reply, t.RepliedAt);
+        t.Reply, t.RepliedAt, t.Reply != null && t.ReplySeenAt == null);
 }
