@@ -117,8 +117,13 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <div class="space-y-6">
             <ng-container [ngTemplateOutlet]="description" />
-            <section aria-labelledby="answer-heading" class="panel">
-              <h2 id="answer-heading" class="font-semibold">Svar från handläggaren</h2>
+            <section aria-labelledby="answer-heading" class="panel" [class.border-brand]="newReply()" [class.ring-1]="newReply()" [class.ring-brand]="newReply()">
+              <div class="flex flex-wrap items-center gap-3">
+                <h2 id="answer-heading" class="font-semibold">Svar från handläggaren</h2>
+                @if (newReply()) {
+                  <span class="rounded-full bg-brand px-2.5 py-0.5 text-xs font-medium text-white">Nytt</span>
+                }
+              </div>
               @if (t.reply) {
                 <p class="mt-2 whitespace-pre-line">{{ t.reply }}</p>
                 <p class="mt-3 text-sm text-muted">Skickat {{ t.repliedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
@@ -152,6 +157,7 @@ export class TicketDetail implements OnInit {
 
   ticket = signal<Ticket | null>(null);
   saved = signal(false);
+  newReply = signal(false);
   form = { category: '', priority: '', status: '' };
   suggestion = signal<SuggestedReply | null>(null);
   replyText = '';
@@ -166,6 +172,11 @@ export class TicketDetail implements OnInit {
   load() {
     this.http.get<Ticket>(`/api/tickets/${this.id()}`).subscribe((t) => {
       this.ticket.set(t);
+      // Användaren har nu sett svaret. Markeringen "Nytt" ligger kvar tills sidan lämnas.
+      if (!this.auth.isAgent() && t.hasUnreadReply) {
+        this.newReply.set(true);
+        this.http.post(`/api/tickets/${t.id}/reply/seen`, {}).subscribe();
+      }
       this.form = { category: t.category, priority: t.priority, status: t.status };
       this.replyText ||= t.reply ?? '';
     });

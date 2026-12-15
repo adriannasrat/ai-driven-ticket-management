@@ -1,8 +1,9 @@
 import { DatePipe, KeyValuePipe, LowerCasePipe } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
 import { StatusBadge } from './status-badge';
 import { categories, priorities, statuses, Ticket } from './ticket';
 
@@ -17,6 +18,12 @@ import { categories, priorities, statuses, Ticket } from './ticket';
       </div>
       <a routerLink="/new" class="btn-primary">Nytt ärende</a>
     </div>
+
+    @if (!auth.isAgent() && unreadCount()) {
+      <p role="status" class="mt-6 rounded-xl bg-brand px-5 py-4 font-medium text-white">
+        Du har {{ unreadCount() === 1 ? 'ett nytt svar' : unreadCount() + ' nya svar' }} från en handläggare. Öppna ärendet för att läsa.
+      </p>
+    }
 
     <div role="group" aria-label="Visa status" class="mt-8 flex gap-2 overflow-x-auto pb-1">
       <button type="button" (click)="setStatus('')" [attr.aria-pressed]="filter.status === ''"
@@ -67,6 +74,9 @@ import { categories, priorities, statuses, Ticket } from './ticket';
             </p>
           </div>
           <div class="flex items-center gap-4 text-sm text-muted">
+            @if (!auth.isAgent() && t.hasUnreadReply) {
+              <span class="rounded-full bg-brand px-2.5 py-0.5 text-xs font-medium whitespace-nowrap text-white">Nytt svar</span>
+            }
             <app-status-badge [status]="t.status" />
             <time [attr.datetime]="t.createdAt">{{ t.createdAt | date: 'yyyy-MM-dd HH:mm' }}</time>
           </div>
@@ -82,6 +92,7 @@ import { categories, priorities, statuses, Ticket } from './ticket';
 })
 export class TicketList {
   private http = inject(HttpClient);
+  protected auth = inject(AuthService);
 
   readonly categories = categories;
   readonly priorities = priorities;
@@ -90,6 +101,7 @@ export class TicketList {
 
   filter = { search: '', status: '', category: '', priority: '' };
   tickets = signal<Ticket[]>([]);
+  unreadCount = computed(() => this.tickets().filter((t) => t.hasUnreadReply).length);
 
   constructor() {
     this.load();
