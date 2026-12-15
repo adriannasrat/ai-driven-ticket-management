@@ -1,4 +1,4 @@
-import { DatePipe, KeyValuePipe } from '@angular/common';
+import { DatePipe, KeyValuePipe, NgTemplateOutlet } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -9,7 +9,7 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, StatusBadge],
+  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, NgTemplateOutlet, StatusBadge],
   template: `
     <a routerLink="/" class="text-sm text-muted underline underline-offset-4">Tillbaka till ärenden</a>
 
@@ -20,13 +20,17 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
       </div>
       <p class="mt-1 text-sm text-muted">Ärende {{ t.id }}, anmält {{ t.createdAt | date: 'yyyy-MM-dd HH:mm' }} av {{ t.createdBy }}</p>
 
-      <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+      <ng-template #description>
         <section aria-labelledby="description-heading" class="panel">
           <h2 id="description-heading" class="font-semibold">Beskrivning</h2>
           <p class="mt-2 whitespace-pre-line">{{ t.description }}</p>
         </section>
+      </ng-template>
 
-        @if (auth.isAgent()) {
+      @if (auth.isAgent()) {
+        <!-- Två rader: ärendet bredvid AI-förslaget, och svaret bredvid granskningen så att de börjar på samma höjd. -->
+        <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <ng-container [ngTemplateOutlet]="description" />
           <section aria-labelledby="ai-heading" class="rounded-xl bg-brand p-5 text-white">
             <h2 id="ai-heading" class="font-semibold">AI-förslag</h2>
             @if (t.aiCategory && t.aiPriority) {
@@ -41,19 +45,6 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
               {{ t.reviewedAt ? 'Granskat ' + (t.reviewedAt | date: 'yyyy-MM-dd HH:mm') : 'Inte granskat än' }}
             </p>
           </section>
-        } @else {
-          <section aria-labelledby="facts-heading" class="panel">
-            <h2 id="facts-heading" class="font-semibold">Om ärendet</h2>
-            <dl class="mt-3 space-y-3">
-              <div><dt class="text-sm text-muted">Kategori</dt><dd class="font-medium">{{ categories[t.category] }}</dd></div>
-              <div><dt class="text-sm text-muted">Prioritet</dt><dd class="font-medium">{{ priorities[t.priority] }}</dd></div>
-              <div><dt class="text-sm text-muted">Status</dt><dd class="mt-1"><app-status-badge [status]="t.status" /></dd></div>
-            </dl>
-          </section>
-        }
-
-        <!-- Svaret och granskningen ligger på samma rad, så att de börjar på samma höjd. -->
-        @if (auth.isAgent()) {
           <section aria-labelledby="reply-heading" class="panel">
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="reply-heading" class="font-semibold">Svar till användaren</h2>
@@ -92,19 +83,6 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
               }
             </div>
           </section>
-        } @else {
-          <section aria-labelledby="answer-heading" class="panel">
-            <h2 id="answer-heading" class="font-semibold">Svar från handläggaren</h2>
-            @if (t.reply) {
-              <p class="mt-2 whitespace-pre-line">{{ t.reply }}</p>
-              <p class="mt-3 text-sm text-muted">Skickat {{ t.repliedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
-            } @else {
-              <p class="mt-2 text-muted">Inget svar ännu. Svaret visas här när en handläggare har tittat på ärendet.</p>
-            }
-          </section>
-        }
-
-        @if (auth.isAgent()) {
           <form (ngSubmit)="save()" class="panel space-y-4" aria-labelledby="review-heading">
             <h2 id="review-heading" class="font-semibold">Granska</h2>
             <div>
@@ -134,8 +112,31 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
             <button type="submit" class="btn-primary w-full">Spara ärendet</button>
             <p role="status" class="text-sm text-[#11733a]">{{ saved() ? 'Ärendet är sparat.' : '' }}</p>
           </form>
-        }
-      </div>
+        </div>
+      } @else {
+        <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+          <div class="space-y-6">
+            <ng-container [ngTemplateOutlet]="description" />
+            <section aria-labelledby="answer-heading" class="panel">
+              <h2 id="answer-heading" class="font-semibold">Svar från handläggaren</h2>
+              @if (t.reply) {
+                <p class="mt-2 whitespace-pre-line">{{ t.reply }}</p>
+                <p class="mt-3 text-sm text-muted">Skickat {{ t.repliedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
+              } @else {
+                <p class="mt-2 text-muted">Inget svar ännu. Svaret visas här när en handläggare har tittat på ärendet.</p>
+              }
+            </section>
+          </div>
+          <section aria-labelledby="facts-heading" class="panel">
+            <h2 id="facts-heading" class="font-semibold">Om ärendet</h2>
+            <dl class="mt-3 space-y-3">
+              <div><dt class="text-sm text-muted">Kategori</dt><dd class="font-medium">{{ categories[t.category] }}</dd></div>
+              <div><dt class="text-sm text-muted">Prioritet</dt><dd class="font-medium">{{ priorities[t.priority] }}</dd></div>
+              <div><dt class="text-sm text-muted">Status</dt><dd class="mt-1"><app-status-badge [status]="t.status" /></dd></div>
+            </dl>
+          </section>
+        </div>
+      }
     }
   `,
 })
