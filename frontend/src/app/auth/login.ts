@@ -3,6 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from './auth.service';
 
+// Testkontona skapas av appen själv och finns bara för att visa demon. Lösenordet står även i README.
+const demoPassword = 'Password123!';
+
 @Component({
   selector: 'app-login',
   imports: [FormsModule],
@@ -21,32 +24,42 @@ import { AuthService } from './auth.service';
       </section>
 
       <div class="flex items-center justify-center px-6 py-12">
-        <form (ngSubmit)="submit()" class="w-full max-w-sm space-y-5">
-          <h1 class="text-2xl font-semibold">Logga in</h1>
+        <div class="w-full max-w-sm">
+          <h1 class="text-2xl font-semibold">Testa appen</h1>
+          <p class="mt-1 text-muted">Välj en roll så loggas du in direkt med ett testkonto.</p>
 
-          <div>
-            <label for="email" class="label">E-post</label>
-            <input id="email" name="email" type="email" autocomplete="username" required
-                   [(ngModel)]="email" class="field" />
-          </div>
-
-          <div>
-            <label for="password" class="label">Lösenord</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required
-                   [(ngModel)]="password" class="field" />
+          <div class="mt-6 space-y-3">
+            @for (account of demoAccounts; track account.email) {
+              <button type="button" (click)="loginAs(account.email)" [disabled]="busy()"
+                      class="w-full rounded-xl border border-line bg-white p-4 text-left hover:border-brand hover:bg-brand-tint disabled:opacity-50">
+                <span class="block font-semibold text-brand-dark">Logga in som {{ account.role }}</span>
+                <span class="mt-1 block text-sm text-muted">{{ account.description }}</span>
+              </button>
+            }
           </div>
 
           @if (error()) {
-            <p role="alert" class="text-sm text-urgent">{{ error() }}</p>
+            <p role="alert" class="mt-4 text-sm text-urgent">{{ error() }}</p>
           }
 
-          <button type="submit" class="btn-primary w-full">Logga in</button>
+          <form (ngSubmit)="submit()" class="mt-10 space-y-4 border-t border-line pt-6">
+            <h2 class="font-semibold">Logga in med e-post</h2>
 
-          <div class="rounded-lg bg-brand-tint p-4 text-sm">
-            <p class="font-medium">Testkonton</p>
-            <p class="mt-1 text-muted">user@, agent@ eller admin@example.com med lösenordet Password123!</p>
-          </div>
-        </form>
+            <div>
+              <label for="email" class="label">E-post</label>
+              <input id="email" name="email" type="email" autocomplete="username" required
+                     [(ngModel)]="email" class="field" />
+            </div>
+
+            <div>
+              <label for="password" class="label">Lösenord</label>
+              <input id="password" name="password" type="password" autocomplete="current-password" required
+                     [(ngModel)]="password" class="field" />
+            </div>
+
+            <button type="submit" [disabled]="busy()" class="btn-secondary w-full">Logga in</button>
+          </form>
+        </div>
       </div>
     </div>
   `,
@@ -55,16 +68,34 @@ export class Login {
   private auth = inject(AuthService);
   private router = inject(Router);
 
+  readonly demoAccounts = [
+    { role: 'hyresgäst', email: 'user@example.com', description: 'Anmäl ett fel och läs svaren i inkorgen.' },
+    { role: 'handläggare', email: 'agent@example.com', description: 'Granska AI:ns förslag, svara och se översikten.' },
+  ];
+
   email = '';
   password = '';
   error = signal('');
+  busy = signal(false);
 
-  async submit() {
+  submit() {
+    return this.login(this.email, this.password, 'Fel e-post eller lösenord.');
+  }
+
+  loginAs(email: string) {
+    return this.login(email, demoPassword, 'Testkontot kunde inte logga in. Appen kan behöva en minut för att vakna, försök igen.');
+  }
+
+  private async login(email: string, password: string, failure: string) {
+    this.busy.set(true);
+    this.error.set('');
     try {
-      await this.auth.login(this.email, this.password);
+      await this.auth.login(email, password);
       this.router.navigateByUrl('/');
     } catch {
-      this.error.set('Fel e-post eller lösenord.');
+      this.error.set(failure);
+    } finally {
+      this.busy.set(false);
     }
   }
 }
