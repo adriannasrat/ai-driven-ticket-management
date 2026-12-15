@@ -5,14 +5,15 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { InboxService } from '../inbox/inbox.service';
+import { Icon } from '../shared/icon';
 import { StatusBadge } from './status-badge';
 import { categories, priorities, statuses, SuggestedReply, Ticket } from './ticket';
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, NgTemplateOutlet, StatusBadge],
+  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, NgTemplateOutlet, StatusBadge, Icon],
   template: `
-    <a routerLink="/" class="text-sm text-muted underline underline-offset-4">Tillbaka till ärenden</a>
+    <a routerLink="/" class="inline-flex items-center gap-2 text-sm text-muted underline underline-offset-4"><app-icon name="back" />Tillbaka till ärenden</a>
 
     @if (ticket(); as t) {
       <div class="mt-3 flex flex-wrap items-center gap-3">
@@ -33,7 +34,7 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <ng-container [ngTemplateOutlet]="description" />
           <section aria-labelledby="ai-heading" class="rounded-xl bg-brand p-5 text-white">
-            <h2 id="ai-heading" class="font-semibold">AI-förslag</h2>
+            <h2 id="ai-heading" class="flex items-center gap-2 font-semibold"><app-icon name="ai" />AI-förslag</h2>
             @if (t.aiCategory && t.aiPriority) {
               <dl class="mt-3 grid grid-cols-2 gap-3">
                 <div><dt class="text-sm text-white">Kategori</dt><dd class="font-medium">{{ categories[t.aiCategory] }}</dd></div>
@@ -59,9 +60,9 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
               <textarea id="reply" name="reply" required maxlength="4000" rows="6" [(ngModel)]="replyText" class="field"></textarea>
               <div class="mt-3 flex flex-wrap gap-3">
                 <button type="button" (click)="suggestReply()" [disabled]="loadingReply()" class="btn-secondary">
-                  {{ loadingReply() ? 'Hämtar förslag...' : 'Föreslå svar' }}
+                  <app-icon name="ai" />{{ loadingReply() ? 'Hämtar förslag...' : 'Föreslå svar' }}
                 </button>
-                <button type="submit" class="btn-primary">Skicka svar</button>
+                <button type="submit" class="btn-primary"><app-icon name="send" />Skicka svar</button>
               </div>
             </form>
 

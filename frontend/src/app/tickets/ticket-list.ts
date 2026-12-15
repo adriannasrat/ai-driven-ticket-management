@@ -4,19 +4,20 @@ import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { Icon } from '../shared/icon';
 import { StatusBadge } from './status-badge';
 import { categories, priorities, statuses, Ticket } from './ticket';
 
 @Component({
   selector: 'app-ticket-list',
-  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, LowerCasePipe, StatusBadge],
+  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, LowerCasePipe, StatusBadge, Icon],
   template: `
     <div class="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-3xl font-semibold">Ärenden</h1>
         <p class="mt-1 text-muted">{{ tickets().length }} {{ tickets().length === 1 ? 'ärende' : 'ärenden' }} visas</p>
       </div>
-      <a routerLink="/new" class="btn-primary">Nytt ärende</a>
+      <a routerLink="/new" class="btn-primary"><app-icon name="new" />Nytt ärende</a>
     </div>
 
     <div role="group" aria-label="Visa status" class="mt-8 flex gap-2 overflow-x-auto pb-1">
@@ -53,7 +54,7 @@ import { categories, priorities, statuses, Ticket } from './ticket';
           }
         </select>
       </div>
-      <button type="submit" class="btn-secondary">Sök</button>
+      <button type="submit" class="btn-secondary"><app-icon name="search" />Sök</button>
     </form>
 
     <ul class="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
