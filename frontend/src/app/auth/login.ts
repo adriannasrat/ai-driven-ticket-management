@@ -14,8 +14,8 @@ import { AuthService } from './auth.service';
           Felanmälan
         </p>
         <div class="max-w-md">
-          <p class="text-3xl leading-tight font-semibold sm:text-4xl">Anmäl fel i bostaden och följ ärendet tills det är löst.</p>
-          <p class="mt-4 text-white">AI föreslår vilken sorts fel det är, hur bråttom det är och ett svar. En handläggare kontrollerar alltid förslagen innan du får ett svar.</p>
+          <p class="text-3xl leading-tight font-semibold sm:text-4xl">Felanmälan där AI sorterar ärendena och skriver utkast till svaren.</p>
+          <p class="mt-4 text-white">Hyresgäster beskriver felet med egna ord. AI föreslår kategori, prioritet och ett svar med källor, och en handläggare godkänner innan något skickas.</p>
         </div>
         <p class="hidden text-sm text-white lg:block">Demo av AI-driven felanmälan med RAG. Ärenden och konton är fiktiva.</p>
       </section>
