@@ -15,7 +15,7 @@ import { AuthService } from './auth.service';
         </p>
         <div class="max-w-md">
           <p class="text-3xl leading-tight font-semibold sm:text-4xl">Anmäl fel i bostaden och följ ärendet tills det är löst.</p>
-          <p class="mt-4 text-white">AI sorterar varje anmälan och föreslår svar, och en handläggare bestämmer alltid.</p>
+          <p class="mt-4 text-white">AI föreslår kategori, prioritet och svar. En handläggare granskar förslagen innan något skickas till dig.</p>
         </div>
         <p class="hidden text-sm text-white lg:block">Ett portfolioprojekt med påhittad data.</p>
       </section>
