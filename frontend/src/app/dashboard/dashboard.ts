@@ -26,64 +26,66 @@ interface Bar {
 @Component({
   selector: 'app-dashboard',
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Översikt</h1>
+    <h1 class="text-3xl font-semibold">Översikt</h1>
+    <p class="mt-1 text-muted">Hur ärendena går och hur väl AI:ns förslag håller.</p>
 
     @if (data(); as d) {
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-        <div class="rounded border bg-white p-4">
-          <p class="text-sm text-gray-700">Ärenden totalt</p>
-          <p class="text-3xl font-semibold">{{ d.total }}</p>
-        </div>
-        <div class="rounded border bg-white p-4">
-          <p class="text-sm text-gray-700">Median svarstid</p>
-          <p class="text-3xl font-semibold">{{ formatHours(d.medianResponseHours) }}</p>
-          <p class="text-sm text-gray-700">Medel {{ formatHours(d.averageResponseHours) }}</p>
-        </div>
-        <div class="rounded border bg-white p-4">
-          <p class="text-sm text-gray-700">AI hade rätt kategori</p>
-          <p class="text-3xl font-semibold">{{ percent(d.aiAccuracy.categoryCorrect) }}</p>
-          <p class="text-sm text-gray-700">{{ d.aiAccuracy.categoryCorrect }} av {{ d.aiAccuracy.reviewed }}</p>
-        </div>
-        <div class="rounded border bg-white p-4">
-          <p class="text-sm text-gray-700">AI hade rätt prioritet</p>
-          <p class="text-3xl font-semibold">{{ percent(d.aiAccuracy.priorityCorrect) }}</p>
-          <p class="text-sm text-gray-700">{{ d.aiAccuracy.priorityCorrect }} av {{ d.aiAccuracy.reviewed }}</p>
-        </div>
-        <div class="rounded border bg-white p-4">
-          <p class="text-sm text-gray-700">AI-svar skickade oförändrade</p>
-          <p class="text-3xl font-semibold">{{ share(d.replies.fromAiUnchanged, d.replies.fromAi) }}</p>
-          <p class="text-sm text-gray-700">{{ d.replies.fromAiUnchanged }} av {{ d.replies.fromAi }}</p>
-        </div>
-      </div>
+      <div class="mt-8 grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <section aria-labelledby="volume-heading" class="panel">
+          <h2 id="volume-heading" class="font-semibold">Ärenden</h2>
+          <p class="mt-4 text-5xl font-semibold text-brand">{{ d.total }}</p>
+          <p class="text-sm text-muted">anmälda totalt</p>
+          <dl class="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-4">
+            <div><dt class="text-sm text-muted">Median svarstid</dt><dd class="text-xl font-semibold">{{ formatHours(d.medianResponseHours) }}</dd></div>
+            <div><dt class="text-sm text-muted">Medel svarstid</dt><dd class="text-xl font-semibold">{{ formatHours(d.averageResponseHours) }}</dd></div>
+          </dl>
+          <p class="mt-4 text-sm text-muted">Svarstid är tiden från anmälan tills en handläggare granskade ärendet.</p>
+        </section>
 
-      <p class="mt-2 text-sm text-gray-700">
-        Svarstid är tiden från att ärendet skapades tills en handläggare granskade det.
-        AI-träffsäkerheten räknas på granskade ärenden som hade ett AI-förslag.
-        Både kategori och prioritet var rätt i {{ percent(d.aiAccuracy.bothCorrect) }} av fallen.
-        Av {{ d.replies.sent }} skickade svar utgick {{ d.replies.fromAi }} från ett AI-förslag.
-      </p>
+        <section aria-labelledby="ai-heading" class="panel">
+          <h2 id="ai-heading" class="font-semibold">AI-förslag som stod sig</h2>
+          <div class="mt-4 grid gap-6 sm:grid-cols-3">
+            @for (m of metrics(); track m.label) {
+              <div>
+                <p class="text-sm text-muted">{{ m.label }}</p>
+                <p class="mt-1 text-3xl font-semibold">{{ share(m.part, m.total) }}</p>
+                <div class="mt-2 h-2 rounded-full bg-brand-tint" aria-hidden="true">
+                  <div class="h-2 rounded-full bg-brand" [style.width.%]="m.total ? (m.part / m.total) * 100 : 0"></div>
+                </div>
+                <p class="mt-2 text-sm text-muted">{{ m.part }} av {{ m.total }}</p>
+              </div>
+            }
+          </div>
+          <p class="mt-6 border-t border-line pt-4 text-sm text-muted">
+            Kategori och prioritet räknas på granskade ärenden som hade ett AI-förslag. Båda var rätt i {{ percent(d.aiAccuracy.bothCorrect) }} av fallen.
+            Av {{ d.replies.sent }} skickade svar utgick {{ d.replies.fromAi }} från ett AI-förslag.
+          </p>
+        </section>
+      </div>
 
       <div class="mt-6 grid gap-6 md:grid-cols-2">
         @for (chart of charts(); track chart.title) {
-          <table class="w-full border bg-white text-left text-sm">
-            <caption class="p-2 text-left font-semibold">{{ chart.title }}</caption>
-            <thead class="sr-only">
-              <tr><th scope="col">{{ chart.column }}</th><th scope="col">Antal</th></tr>
-            </thead>
-            <tbody>
-              @for (bar of chart.bars; track bar.label) {
-                <tr class="border-t" [title]="bar.label + ': ' + bar.count + ' ärenden'">
-                  <th scope="row" class="w-28 p-2 font-normal">{{ bar.label }}</th>
-                  <td class="p-2">
-                    <div class="flex items-center gap-2">
-                      <div class="h-4 rounded-r bg-blue-600" [style.width.%]="bar.width" aria-hidden="true"></div>
-                      <span>{{ bar.count }}</span>
-                    </div>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <div class="panel">
+            <table class="w-full text-left text-sm">
+              <caption class="pb-3 text-left text-base font-semibold">{{ chart.title }}</caption>
+              <thead class="sr-only">
+                <tr><th scope="col">{{ chart.column }}</th><th scope="col">Antal</th></tr>
+              </thead>
+              <tbody>
+                @for (bar of chart.bars; track bar.label) {
+                  <tr [title]="bar.label + ': ' + bar.count + ' ärenden'">
+                    <th scope="row" class="w-28 py-1.5 pr-3 font-normal">{{ bar.label }}</th>
+                    <td class="py-1.5">
+                      <div class="flex items-center gap-3">
+                        <div class="h-3 rounded-r bg-brand" [style.width.%]="bar.width" aria-hidden="true"></div>
+                        <span class="font-medium">{{ bar.count }}</span>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
         }
       </div>
     }
@@ -108,6 +110,17 @@ export class Dashboard {
     return [
       { title: 'Ärenden per status', column: 'Status', bars: this.toBars(statusBars) },
       { title: 'Ärenden per kategori', column: 'Kategori', bars: this.toBars(categoryBars) },
+    ];
+  });
+
+  // AI-måtten visas som andelar med en stapel, så att de går att jämföra med en blick.
+  metrics = computed(() => {
+    const d = this.data();
+    if (!d) return [];
+    return [
+      { label: 'Rätt kategori', part: d.aiAccuracy.categoryCorrect, total: d.aiAccuracy.reviewed },
+      { label: 'Rätt prioritet', part: d.aiAccuracy.priorityCorrect, total: d.aiAccuracy.reviewed },
+      { label: 'Svar utan ändring', part: d.replies.fromAiUnchanged, total: d.replies.fromAi },
     ];
   });
 

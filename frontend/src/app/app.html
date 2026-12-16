@@ -1,20 +1,45 @@
-<a href="#main" (click)="$event.preventDefault(); focusMain()" class="sr-only z-10 rounded border bg-white p-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2">Hoppa till innehållet</a>
+<a href="#main" (click)="$event.preventDefault(); focusMain()"
+   class="sr-only z-20 rounded-lg bg-white p-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2">Hoppa till innehållet</a>
 
-<header class="border-b bg-white">
-  <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 p-4">
-    <a routerLink="/" class="text-lg font-semibold">Felanmälan</a>
-    @if (auth.user(); as user) {
-      <nav aria-label="Huvudmeny" class="flex flex-wrap items-center gap-4 text-sm">
-        @if (auth.isAgent()) {
-          <a routerLink="/dashboard" class="underline">Översikt</a>
-        }
-        <span>{{ user.email }}</span>
-        <button type="button" (click)="logout()" class="underline">Logga ut</button>
-      </nav>
-    }
+@if (auth.user(); as user) {
+  <div class="min-h-screen lg:flex">
+    <header class="bg-brand text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 lg:block lg:px-6 lg:py-8">
+        <a routerLink="/" class="flex items-center gap-3 text-lg font-semibold">
+          <span class="grid size-9 place-items-center rounded-lg bg-white text-brand" aria-hidden="true">F</span>
+          Felanmälan
+        </a>
+
+        <nav aria-label="Huvudmeny" class="flex flex-wrap gap-1 lg:mt-10 lg:flex-col">
+          <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="bg-brand-dark font-semibold"
+             ariaCurrentWhenActive="page" class="rounded-lg px-3 py-2 hover:bg-brand-dark">Ärenden</a>
+          <a routerLink="/new" routerLinkActive="bg-brand-dark font-semibold" ariaCurrentWhenActive="page"
+             class="rounded-lg px-3 py-2 hover:bg-brand-dark">Nytt ärende</a>
+          @if (auth.isAgent()) {
+            <a routerLink="/dashboard" routerLinkActive="bg-brand-dark font-semibold" ariaCurrentWhenActive="page"
+               class="rounded-lg px-3 py-2 hover:bg-brand-dark">Översikt</a>
+          }
+        </nav>
+      </div>
+
+      <div class="hidden border-t border-white/20 px-6 py-6 text-sm lg:mt-auto lg:block">
+        <p class="truncate">{{ user.email }}</p>
+        <button type="button" (click)="logout()" class="mt-2 underline underline-offset-4">Logga ut</button>
+      </div>
+      <div class="flex items-center justify-between gap-3 border-t border-white/20 px-5 py-2 text-sm lg:hidden">
+        <span class="truncate">{{ user.email }}</span>
+        <button type="button" (click)="logout()" class="shrink-0 underline underline-offset-4">Logga ut</button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="min-w-0 flex-1 px-5 py-8 focus:outline-none lg:px-10 lg:py-10">
+      <div class="mx-auto max-w-5xl">
+        <router-outlet />
+      </div>
+    </main>
   </div>
-</header>
-
-<main id="main" tabindex="-1" class="mx-auto max-w-5xl p-4 focus:outline-none">
-  <router-outlet />
-</main>
+} @else {
+  <main id="main" tabindex="-1" class="focus:outline-none">
+    <router-outlet />
+  </main>
+}

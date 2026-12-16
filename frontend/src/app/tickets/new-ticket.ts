@@ -7,30 +7,31 @@ import { Router, RouterLink } from '@angular/router';
   selector: 'app-new-ticket',
   imports: [FormsModule, RouterLink],
   template: `
-    <h1 class="mb-4 text-2xl font-semibold">Nytt ärende</h1>
+    <a routerLink="/" class="text-sm text-muted underline underline-offset-4">Tillbaka till ärenden</a>
+    <h1 class="mt-3 text-3xl font-semibold">Nytt ärende</h1>
+    <p class="mt-1 max-w-xl text-muted">Beskriv felet med egna ord. Kategori och prioritet föreslås automatiskt och granskas av en handläggare.</p>
 
-    <form (ngSubmit)="submit()" class="max-w-xl space-y-4 rounded-lg border bg-white p-6">
+    <form (ngSubmit)="submit()" class="panel mt-8 max-w-2xl space-y-5">
       <div>
-        <label for="title" class="block text-sm font-medium">Rubrik</label>
+        <label for="title" class="label">Rubrik</label>
         <input id="title" name="title" required maxlength="200" [(ngModel)]="title"
-               class="mt-1 w-full rounded border p-2" />
+               placeholder="Till exempel: Det droppar från taket i badrummet" class="field" />
       </div>
 
       <div>
-        <label for="description" class="block text-sm font-medium">Beskriv problemet</label>
-        <textarea id="description" name="description" required maxlength="4000" rows="5"
-                  [(ngModel)]="description" class="mt-1 w-full rounded border p-2"></textarea>
+        <label for="description" class="label">Beskriv problemet</label>
+        <textarea id="description" name="description" required maxlength="4000" rows="6"
+                  [(ngModel)]="description" aria-describedby="description-hint" class="field"></textarea>
+        <p id="description-hint" class="mt-1 text-sm text-muted">Skriv var felet finns, när det började och om det blir värre.</p>
       </div>
 
       @if (error()) {
-        <p role="alert" class="text-sm text-red-700">{{ error() }}</p>
+        <p role="alert" class="text-sm text-urgent">{{ error() }}</p>
       }
 
-      <div class="flex gap-3">
-        <button type="submit" class="rounded bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">
-          Skicka
-        </button>
-        <a routerLink="/" class="px-4 py-2 underline">Avbryt</a>
+      <div class="flex flex-wrap gap-3">
+        <button type="submit" class="btn-primary">Skicka ärendet</button>
+        <a routerLink="/" class="btn-secondary">Avbryt</a>
       </div>
     </form>
   `,

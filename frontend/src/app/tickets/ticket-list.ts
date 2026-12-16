@@ -1,38 +1,42 @@
-import { DatePipe, KeyValuePipe } from '@angular/common';
+import { DatePipe, KeyValuePipe, LowerCasePipe } from '@angular/common';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { StatusBadge } from './status-badge';
 import { categories, priorities, statuses, Ticket } from './ticket';
 
 @Component({
   selector: 'app-ticket-list',
-  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe],
+  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, LowerCasePipe, StatusBadge],
   template: `
-    <div class="mb-4 flex items-center justify-between">
-      <h1 class="text-2xl font-semibold">Ärenden</h1>
-      <a routerLink="/new" class="rounded bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">
-        Nytt ärende
-      </a>
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl font-semibold">Ärenden</h1>
+        <p class="mt-1 text-muted">{{ tickets().length }} {{ tickets().length === 1 ? 'ärende' : 'ärenden' }} visas</p>
+      </div>
+      <a routerLink="/new" class="btn-primary">Nytt ärende</a>
     </div>
 
-    <form (ngSubmit)="load()" class="mb-4 flex flex-wrap items-end gap-3" aria-label="Filtrera ärenden">
+    <div role="group" aria-label="Visa status" class="mt-8 flex gap-2 overflow-x-auto pb-1">
+      <button type="button" (click)="setStatus('')" [attr.aria-pressed]="filter.status === ''"
+              class="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium"
+              [class]="filter.status === '' ? 'bg-brand text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-brand-tint'">Alla</button>
+      @for (s of statuses | keyvalue: unsorted; track s.key) {
+        <button type="button" (click)="setStatus(s.key)" [attr.aria-pressed]="filter.status === s.key"
+                class="shrink-0 rounded-full px-4 py-1.5 text-sm font-medium"
+                [class]="filter.status === s.key ? 'bg-brand text-white' : 'bg-white text-ink ring-1 ring-line hover:bg-brand-tint'">{{ s.value }}</button>
+      }
+    </div>
+
+    <form (ngSubmit)="load()" class="mt-4 grid gap-3 sm:grid-cols-[1fr_auto_auto_auto] sm:items-end" aria-label="Sök och filtrera ärenden">
       <div>
-        <label for="search" class="block text-sm font-medium">Sök</label>
-        <input id="search" name="search" [(ngModel)]="filter.search" class="rounded border p-2" />
+        <label for="search" class="label">Sök på rubrik</label>
+        <input id="search" name="search" type="search" [(ngModel)]="filter.search" class="field" />
       </div>
       <div>
-        <label for="status" class="block text-sm font-medium">Status</label>
-        <select id="status" name="status" [(ngModel)]="filter.status" class="rounded border p-2">
-          <option value="">Alla</option>
-          @for (s of statuses | keyvalue: unsorted; track s.key) {
-            <option [value]="s.key">{{ s.value }}</option>
-          }
-        </select>
-      </div>
-      <div>
-        <label for="category" class="block text-sm font-medium">Kategori</label>
-        <select id="category" name="category" [(ngModel)]="filter.category" class="rounded border p-2">
+        <label for="category" class="label">Kategori</label>
+        <select id="category" name="category" [(ngModel)]="filter.category" (change)="load()" class="field">
           <option value="">Alla</option>
           @for (c of categories | keyvalue: unsorted; track c.key) {
             <option [value]="c.key">{{ c.value }}</option>
@@ -40,43 +44,40 @@ import { categories, priorities, statuses, Ticket } from './ticket';
         </select>
       </div>
       <div>
-        <label for="priority" class="block text-sm font-medium">Prioritet</label>
-        <select id="priority" name="priority" [(ngModel)]="filter.priority" class="rounded border p-2">
+        <label for="priority" class="label">Prioritet</label>
+        <select id="priority" name="priority" [(ngModel)]="filter.priority" (change)="load()" class="field">
           <option value="">Alla</option>
           @for (p of priorities | keyvalue: unsorted; track p.key) {
             <option [value]="p.key">{{ p.value }}</option>
           }
         </select>
       </div>
-      <button type="submit" class="rounded border bg-white px-4 py-2 font-medium hover:bg-gray-100">Filtrera</button>
+      <button type="submit" class="btn-secondary">Sök</button>
     </form>
 
-    <div class="overflow-x-auto">
-    <table class="w-full border bg-white text-left text-sm">
-      <thead class="bg-gray-100">
-        <tr>
-          <th scope="col" class="p-2">Titel</th>
-          <th scope="col" class="p-2">Kategori</th>
-          <th scope="col" class="p-2">Prioritet</th>
-          <th scope="col" class="p-2">Status</th>
-          <th scope="col" class="p-2">Skapad</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (t of tickets(); track t.id) {
-          <tr class="border-t">
-            <td class="p-2"><a [routerLink]="['/tickets', t.id]" class="text-blue-700 underline">{{ t.title }}</a></td>
-            <td class="p-2">{{ categories[t.category] }}</td>
-            <td class="p-2">{{ priorities[t.priority] }}</td>
-            <td class="p-2">{{ statuses[t.status] }}</td>
-            <td class="p-2">{{ t.createdAt | date: 'yyyy-MM-dd HH:mm' }}</td>
-          </tr>
-        } @empty {
-          <tr><td colspan="5" class="p-4 text-center text-gray-600">Inga ärenden hittades.</td></tr>
-        }
-      </tbody>
-    </table>
-    </div>
+    <ul class="mt-6 divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+      @for (t of tickets(); track t.id) {
+        <li class="relative flex flex-wrap items-start justify-between gap-x-6 gap-y-2 px-5 py-4 hover:bg-brand-tint/50">
+          <div class="min-w-0">
+            <a [routerLink]="['/tickets', t.id]" class="font-medium after:absolute after:inset-0 hover:text-brand-dark">{{ t.title }}</a>
+            <p class="mt-1 flex flex-wrap gap-x-4 text-sm text-muted">
+              <span>{{ categories[t.category] }}</span>
+              <span [class.font-medium]="t.priority === 'Urgent'" [class.text-urgent]="t.priority === 'Urgent'">Prioritet {{ priorities[t.priority] | lowercase }}</span>
+              <span>{{ t.createdBy }}</span>
+            </p>
+          </div>
+          <div class="flex items-center gap-4 text-sm text-muted">
+            <app-status-badge [status]="t.status" />
+            <time [attr.datetime]="t.createdAt">{{ t.createdAt | date: 'yyyy-MM-dd HH:mm' }}</time>
+          </div>
+        </li>
+      } @empty {
+        <li class="px-5 py-12 text-center">
+          <p class="font-medium">Inga ärenden matchar filtren.</p>
+          <p class="mt-1 text-sm text-muted">Välj Alla eller ändra sökningen för att se fler.</p>
+        </li>
+      }
+    </ul>
   `,
 })
 export class TicketList {
@@ -91,6 +92,11 @@ export class TicketList {
   tickets = signal<Ticket[]>([]);
 
   constructor() {
+    this.load();
+  }
+
+  setStatus(status: string) {
+    this.filter.status = status;
     this.load();
   }
 
