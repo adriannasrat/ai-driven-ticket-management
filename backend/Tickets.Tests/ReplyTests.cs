@@ -67,4 +67,27 @@ public class ReplyTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Reply_stays_unread_until_the_user_opens_it()
+    {
+        var user = await LoginAs(Roles.User);
+        var agent = await LoginAs(Roles.Agent);
+        var id = await Create(user);
+
+        await agent.PostAsJsonAsync($"/api/tickets/{id}/reply", new SendReplyRequest("Vi kommer i morgon."));
+        // Att handläggaren tittar på ärendet ska inte räknas som att användaren har läst svaret.
+        await agent.PostAsync($"/api/tickets/{id}/reply/seen", null);
+        var beforeOpening = await user.GetFromJsonAsync<TicketDto>($"/api/tickets/{id}", Json);
+
+        await user.PostAsync($"/api/tickets/{id}/reply/seen", null);
+        var afterOpening = await user.GetFromJsonAsync<TicketDto>($"/api/tickets/{id}", Json);
+
+        await agent.PostAsJsonAsync($"/api/tickets/{id}/reply", new SendReplyRequest("Ny tid: på fredag."));
+        var afterNewReply = await user.GetFromJsonAsync<TicketDto>($"/api/tickets/{id}", Json);
+
+        Assert.True(beforeOpening!.HasUnreadReply);
+        Assert.False(afterOpening!.HasUnreadReply);
+        Assert.True(afterNewReply!.HasUnreadReply);
+    }
 }

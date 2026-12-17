@@ -28,6 +28,9 @@ public class Ticket
     public string? Reply { get; set; }
     public string? AiReply { get; set; }
     public DateTime? RepliedAt { get; set; }
+
+    // Sätts när användaren har öppnat ärendet efter ett nytt svar, så att olästa svar kan markeras.
+    public DateTime? ReplySeenAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public required string CreatedById { get; set; }
     public IdentityUser? CreatedBy { get; set; }

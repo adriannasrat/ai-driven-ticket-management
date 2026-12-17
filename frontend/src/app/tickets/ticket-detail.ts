@@ -4,14 +4,16 @@ import { Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
+import { InboxService } from '../inbox/inbox.service';
+import { Icon } from '../shared/icon';
 import { StatusBadge } from './status-badge';
 import { categories, priorities, statuses, SuggestedReply, Ticket } from './ticket';
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, NgTemplateOutlet, StatusBadge],
+  imports: [FormsModule, RouterLink, DatePipe, KeyValuePipe, NgTemplateOutlet, StatusBadge, Icon],
   template: `
-    <a routerLink="/" class="text-sm text-muted underline underline-offset-4">Tillbaka till ärenden</a>
+    <a routerLink="/" class="inline-flex items-center gap-2 text-sm text-muted underline underline-offset-4"><app-icon name="back" />Tillbaka till ärenden</a>
 
     @if (ticket(); as t) {
       <div class="mt-3 flex flex-wrap items-center gap-3">
@@ -32,7 +34,7 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <ng-container [ngTemplateOutlet]="description" />
           <section aria-labelledby="ai-heading" class="rounded-xl bg-brand p-5 text-white">
-            <h2 id="ai-heading" class="font-semibold">AI-förslag</h2>
+            <h2 id="ai-heading" class="flex items-center gap-2 font-semibold"><app-icon name="ai" />AI-förslag</h2>
             @if (t.aiCategory && t.aiPriority) {
               <dl class="mt-3 grid grid-cols-2 gap-3">
                 <div><dt class="text-sm text-white">Kategori</dt><dd class="font-medium">{{ categories[t.aiCategory] }}</dd></div>
@@ -58,9 +60,9 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
               <textarea id="reply" name="reply" required maxlength="4000" rows="6" [(ngModel)]="replyText" class="field"></textarea>
               <div class="mt-3 flex flex-wrap gap-3">
                 <button type="button" (click)="suggestReply()" [disabled]="loadingReply()" class="btn-secondary">
-                  {{ loadingReply() ? 'Hämtar förslag...' : 'Föreslå svar' }}
+                  <app-icon name="ai" />{{ loadingReply() ? 'Hämtar förslag...' : 'Föreslå svar' }}
                 </button>
-                <button type="submit" class="btn-primary">Skicka svar</button>
+                <button type="submit" class="btn-primary"><app-icon name="send" />Skicka svar</button>
               </div>
             </form>
 
@@ -117,8 +119,13 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
         <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
           <div class="space-y-6">
             <ng-container [ngTemplateOutlet]="description" />
-            <section aria-labelledby="answer-heading" class="panel">
-              <h2 id="answer-heading" class="font-semibold">Svar från handläggaren</h2>
+            <section aria-labelledby="answer-heading" class="panel" [class.border-brand]="newReply()" [class.ring-1]="newReply()" [class.ring-brand]="newReply()">
+              <div class="flex flex-wrap items-center gap-3">
+                <h2 id="answer-heading" class="font-semibold">Svar från handläggaren</h2>
+                @if (newReply()) {
+                  <span class="rounded-full bg-brand px-2.5 py-0.5 text-xs font-medium text-white">Nytt</span>
+                }
+              </div>
               @if (t.reply) {
                 <p class="mt-2 whitespace-pre-line">{{ t.reply }}</p>
                 <p class="mt-3 text-sm text-muted">Skickat {{ t.repliedAt | date: 'yyyy-MM-dd HH:mm' }}</p>
@@ -143,6 +150,7 @@ import { categories, priorities, statuses, SuggestedReply, Ticket } from './tick
 export class TicketDetail implements OnInit {
   private http = inject(HttpClient);
   protected auth = inject(AuthService);
+  private inbox = inject(InboxService);
 
   readonly id = input.required<string>();
   readonly categories = categories;
@@ -152,6 +160,7 @@ export class TicketDetail implements OnInit {
 
   ticket = signal<Ticket | null>(null);
   saved = signal(false);
+  newReply = signal(false);
   form = { category: '', priority: '', status: '' };
   suggestion = signal<SuggestedReply | null>(null);
   replyText = '';
@@ -166,6 +175,11 @@ export class TicketDetail implements OnInit {
   load() {
     this.http.get<Ticket>(`/api/tickets/${this.id()}`).subscribe((t) => {
       this.ticket.set(t);
+      // Användaren har nu sett svaret. Markeringen "Nytt" ligger kvar tills sidan lämnas.
+      if (!this.auth.isAgent() && t.hasUnreadReply) {
+        this.newReply.set(true);
+        this.http.post(`/api/tickets/${t.id}/reply/seen`, {}).subscribe(() => this.inbox.refresh());
+      }
       this.form = { category: t.category, priority: t.priority, status: t.status };
       this.replyText ||= t.reply ?? '';
     });

@@ -2,12 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { Icon } from '../shared/icon';
 
 @Component({
   selector: 'app-new-ticket',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, Icon],
   template: `
-    <a routerLink="/" class="text-sm text-muted underline underline-offset-4">Tillbaka till ärenden</a>
+    <a routerLink="/" class="inline-flex items-center gap-2 text-sm text-muted underline underline-offset-4"><app-icon name="back" />Tillbaka till ärenden</a>
     <h1 class="mt-3 text-3xl font-semibold">Nytt ärende</h1>
     <p class="mt-1 max-w-xl text-muted">Beskriv felet med egna ord. Kategori och prioritet föreslås automatiskt och granskas av en handläggare.</p>
 
@@ -30,7 +31,7 @@ import { Router, RouterLink } from '@angular/router';
       }
 
       <div class="flex flex-wrap gap-3">
-        <button type="submit" class="btn-primary">Skicka ärendet</button>
+        <button type="submit" class="btn-primary"><app-icon name="send" />Skicka ärendet</button>
         <a routerLink="/" class="btn-secondary">Avbryt</a>
       </div>
     </form>

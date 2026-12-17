@@ -12,6 +12,7 @@ export interface Ticket {
   reviewedAt: string | null;
   reply: string | null;
   repliedAt: string | null;
+  hasUnreadReply: boolean;
 }
 
 // Svenska namn för värdena som API:t skickar.
