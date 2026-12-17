@@ -39,7 +39,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 
 ## Steg 5: Finputs
 
-- [x] Driftsättning utan kostnad (Render och Neon)
+- [x] Driftsättning utan kostnad (Vercel, MonsterASP.NET och Neon)
 - [x] Genomgång av tillgänglighet (WCAG)
 - [x] Loggning och övervakning
 - [x] README med arkitekturbeslut

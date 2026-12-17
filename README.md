@@ -2,7 +2,7 @@
 
 Ett system för felanmälan i fastigheter. Användare skickar in ärenden och handläggare hanterar dem.
 
-**Testa appen:** https://ai-driven-ticket-management.onrender.com (första besöket kan ta en minut, eftersom gratistjänsten somnar när den inte används)
+**Testa appen:** https://ai-driven-ticket-management.vercel.app (servern somnar när den inte används, och då visar inloggningssidan en nedräkning tills den är vaken)
 
 ## Teknik
 
@@ -12,7 +12,7 @@ Ett system för felanmälan i fastigheter. Användare skickar in ärenden och ha
 - **RAG:** Handläggaren kan be om ett svarsförslag. Ärendet görs om till en vektor med Gemini, pgvector hittar de mest liknande artiklarna i kunskapsbasen och Gemini skriver ett svar utifrån dem. Artiklarna som svaret bygger på visas som källor. Förslaget hamnar i ett textfält, där handläggaren kan ändra det innan svaret skickas till användaren. Svaren samlas i användarens inkorg, där en siffra i menyn visar hur många som är olästa.
 - **Dashboard:** Handläggare ser antal ärenden per status och kategori, svarstider, hur ofta AI:ns förslag stod sig vid granskning och hur ofta AI:ns svarsförslag skickades utan ändringar. Lokalt fylls databasen med påhittade demoärenden (inställningen `SeedDemoData`).
 - **Tester:** xUnit-integrationstester mot en riktig PostgreSQL via Testcontainers
-- **Drift:** En Docker-image med både API och Angular, CI i GitHub Actions och gratis driftsättning med Render och Neon
+- **Drift:** Angular på Vercel, API:et på MonsterASP.NET och databasen på Neon, allt på gratisnivåer. GitHub Actions kör testerna och publicerar API:et när de är gröna på `main`. En `Dockerfile` bygger hela appen som en enda container för den som vill köra den någon annanstans.
 
 ## Arkitektur
 
@@ -32,7 +32,8 @@ Backend är uppdelad efter funktion i stället för efter lager: `Auth`, `Ticket
 - **AI-fel stoppar aldrig flödet.** Alla anrop till Gemini går via `GeminiClient`, som returnerar `null` vid fel eller när gratisgränsen är nådd. Ärenden skapas ändå, och svarsförslag ger ett tydligt felmeddelande (HTTP 503).
 - **Källorna styrs av backend.** Gemini får bara skriva svar utifrån de artiklar som vektorsökningen hittade. Bara de artiklarna kan visas som källor, även om modellen hittar på ett id.
 - **Gränssnitt för AI-tjänsterna.** `ITicketClassifier`, `IEmbedder` och `IReplyWriter` byts mot förutsägbara fejkversioner i testerna, så att de körs utan nätverk och utan API-nyckel.
-- **Allt ska vara gratis.** Gemini, Neon och Render används på gratisnivåer utan betalkort. Hellre att en tjänst slutar svara tills nästa månad än att något kostar pengar.
+- **Sidan och API:et ligger på olika tjänster.** Gratisservrar somnar när de inte används. Angular-appen ligger därför på Vercel och öppnas direkt, medan den väcker API:et i bakgrunden. Vercel skickar vidare `/api` till API:et, så webbläsaren ser bara en adress och ingen CORS behövs.
+- **Allt ska vara gratis.** Gemini, Neon, Vercel och MonsterASP.NET används på gratisnivåer utan betalkort. Hellre att en tjänst slutar svara tills nästa månad än att något kostar pengar.
 
 ## Tillgänglighet
 
