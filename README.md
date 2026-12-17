@@ -2,7 +2,7 @@
 
 Ett system för felanmälan i fastigheter. Användare skickar in ärenden och handläggare hanterar dem.
 
-**Testa appen:** https://ai-driven-ticket-management.onrender.com (första besöket kan ta en minut, eftersom gratistjänsten somnar när den inte används)
+**Testa appen:** https://ai-driven-ticket-management.vercel.app (servern somnar när den inte används, och då visar inloggningssidan en nedräkning tills den är vaken)
 
 ## Teknik
 
