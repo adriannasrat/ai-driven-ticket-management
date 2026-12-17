@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "angular",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/ai-driven-ticket-management/browser",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://felanmalan-api.runasp.net/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://felanmalan-api.runasp.net/health"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

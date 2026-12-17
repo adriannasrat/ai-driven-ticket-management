@@ -38,3 +38,28 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t tickets .
+
+  # Lägger upp API:t på MonsterASP.NET när alla andra jobb har gått igenom på main.
+  deploy-api:
+    if: github.event_name == 'push'
+    needs: [backend, frontend, docker]
+    runs-on: windows-latest
+    concurrency: deploy-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish backend/Tickets.Api -c Release -o publish
+      - name: Web Deploy
+        env:
+          SITE: ${{ secrets.MONSTERASP_SITE }}
+          PASSWORD: ${{ secrets.MONSTERASP_PASSWORD }}
+        # AppOffline stoppar appen under uppladdningen, annars är dess filer låsta.
+        run: |
+          $url = "https://$env:SITE.siteasp.net:8172/msdeploy.axd?site=$env:SITE"
+          & "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe" `
+            -verb:sync `
+            "-source:contentPath=$PWD\publish" `
+            "-dest:contentPath=$env:SITE,computerName=$url,userName=$env:SITE,password=$env:PASSWORD,authType=Basic,includeAcls=False" `
+            -enableRule:AppOffline
