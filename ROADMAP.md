@@ -33,6 +33,7 @@ Projektet byggs i etapper. Varje etapp ska vara färdig och testad innan nästa 
 ## Steg 4: Dashboard
 
 - [x] Antal ärenden per kategori och status
+- [x] Inkomna ärenden per vecka och öppna ärenden att hantera
 - [x] Svarstider
 - [x] Hur ofta AI:ns förslag godkändes utan ändring
 - [x] Hur ofta AI:ns svarsförslag skickades utan ändring

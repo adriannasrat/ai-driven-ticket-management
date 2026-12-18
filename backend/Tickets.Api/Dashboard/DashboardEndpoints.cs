@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Tickets.Api.Auth;
 using Tickets.Api.Data;
+using Tickets.Api.Tickets;
 
 namespace Tickets.Api.Dashboard;
 
@@ -12,8 +13,14 @@ public record AiAccuracyDto(int Reviewed, int CategoryCorrect, int PriorityCorre
 // Hur många svar som skickats, och hur många av dem som var AI:ns förslag utan ändringar.
 public record ReplyStatsDto(int Sent, int FromAi, int FromAiUnchanged);
 
+// Antal ärenden som kom in under veckan som börjar på måndagen WeekStart.
+public record WeekCountDto(DateOnly WeekStart, int Count);
+
 public record DashboardDto(
     int Total,
+    int Open,
+    int UrgentOpen,
+    List<WeekCountDto> PerWeek,
     List<CountDto> ByStatus,
     List<CountDto> ByCategory,
     double? AverageResponseHours,
@@ -23,6 +30,8 @@ public record DashboardDto(
 
 public static class DashboardEndpoints
 {
+    private const int Weeks = 8;
+
     public static void MapDashboardEndpoints(this WebApplication app)
     {
         app.MapGet("/api/dashboard", async (AppDbContext db) =>
@@ -38,13 +47,26 @@ public static class DashboardEndpoints
                 .Order()
                 .ToList();
 
-            // Bara granskade ärenden med ett AI-förslag räknas, annars finns inget att jämföra med.
             var replied = tickets.Where(t => t.Reply != null).ToList();
 
+            // Öppna ärenden är de som handläggarna fortfarande behöver göra något åt.
+            var open = tickets.Where(t => t.Status is Status.New or Status.InProgress).ToList();
+
+            // De senaste veckorna, även veckor utan ärenden, så att diagrammet inte hoppar över några.
+            var thisWeek = StartOfWeek(DateTime.UtcNow);
+            var perWeek = Enumerable.Range(0, Weeks)
+                .Select(i => thisWeek.AddDays(-7 * (Weeks - 1 - i)))
+                .Select(week => new WeekCountDto(week, tickets.Count(t => StartOfWeek(t.CreatedAt) == week)))
+                .ToList();
+
+            // Bara granskade ärenden med ett AI-förslag räknas, annars finns inget att jämföra med.
             var reviewedWithAi = tickets.Where(t => t.ReviewedAt != null && t.AiCategory != null).ToList();
 
             return new DashboardDto(
                 tickets.Count,
+                open.Count,
+                open.Count(t => t.Priority == Priority.Urgent),
+                perWeek,
                 tickets.GroupBy(t => t.Status).Select(g => new CountDto(g.Key.ToString(), g.Count())).ToList(),
                 tickets.GroupBy(t => t.Category).Select(g => new CountDto(g.Key.ToString(), g.Count())).ToList(),
                 responseHours.Count > 0 ? responseHours.Average() : null,
@@ -59,6 +81,12 @@ public static class DashboardEndpoints
                     replied.Count(t => t.AiReply != null),
                     replied.Count(t => t.AiReply != null && t.Reply!.Trim() == t.AiReply.Trim())));
         }).RequireAuthorization(policy => policy.RequireRole(Roles.Agent, Roles.Admin));
+    }
+
+    private static DateOnly StartOfWeek(DateTime time)
+    {
+        var date = DateOnly.FromDateTime(time);
+        return date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
     }
 
     // Medianen påverkas inte lika mycket som medelvärdet av enstaka ärenden som legat länge.

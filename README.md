@@ -10,7 +10,7 @@ Ett system för felanmälan i fastigheter. Användare skickar in ärenden och ha
 - **Frontend:** Angular, TypeScript, Tailwind CSS
 - **AI:** Google Gemini (gratisnivån) föreslår kategori och prioritet för nya ärenden. Handläggaren godkänner eller ändrar förslaget.
 - **RAG:** Handläggaren kan be om ett svarsförslag. Ärendet görs om till en vektor med Gemini, pgvector hittar de mest liknande artiklarna i kunskapsbasen och Gemini skriver ett svar utifrån dem. Artiklarna som svaret bygger på visas som källor. Förslaget hamnar i ett textfält, där handläggaren kan ändra det innan svaret skickas till användaren. Svaren samlas i användarens inkorg, där en siffra i menyn visar hur många som är olästa.
-- **Dashboard:** Handläggare ser antal ärenden per status och kategori, svarstider, hur ofta AI:ns förslag stod sig vid granskning och hur ofta AI:ns svarsförslag skickades utan ändringar. Lokalt fylls databasen med påhittade demoärenden (inställningen `SeedDemoData`).
+- **Dashboard:** Handläggare ser öppna och akuta ärenden, inkomna ärenden per vecka, ärenden per kategori, svarstider, hur ofta AI:ns förslag stod sig vid granskning och hur ofta AI:ns svarsförslag skickades utan ändringar. Lokalt fylls databasen med påhittade demoärenden (inställningen `SeedDemoData`).
 - **Tester:** xUnit-integrationstester mot en riktig PostgreSQL via Testcontainers
 - **Drift:** Angular på Vercel, API:et på MonsterASP.NET och databasen på Neon, allt på gratisnivåer. GitHub Actions kör testerna och publicerar API:et när de är gröna på `main`. En `Dockerfile` bygger hela appen som en enda container för den som vill köra den någon annanstans.
 

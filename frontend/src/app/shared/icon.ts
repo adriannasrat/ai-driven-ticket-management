@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-export type IconName = 'tickets' | 'new' | 'inbox' | 'dashboard' | 'logout' | 'search' | 'send' | 'ai' | 'back';
+export type IconName = 'tickets' | 'new' | 'inbox' | 'dashboard' | 'logout' | 'search' | 'send' | 'ai' | 'back' | 'alert' | 'clock';
 
 // Egna enkla ikoner i samma stil: tunna rundade linjer som följer textens färg. De är dekoration,
 // så skärmläsare hoppar över dem och läser texten bredvid i stället.
@@ -35,6 +35,12 @@ export type IconName = 'tickets' | 'new' | 'inbox' | 'dashboard' | 'logout' | 's
       }
       @case ('ai') {
         <path d="M11 3.5 12.7 8l4.5 1.7-4.5 1.8L11 16l-1.7-4.5L4.8 9.7 9.3 8zM18 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" />
+      }
+      @case ('alert') {
+        <path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.2 12.4a2 2 0 0 1-1.7 3H4.8a2 2 0 0 1-1.7-3zM12 9.5v4M12 16.8v.2" />
+      }
+      @case ('clock') {
+        <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
       }
       @case ('back') {
         <path d="M10 6.5 4.5 12l5.5 5.5M5 12h14.5" />

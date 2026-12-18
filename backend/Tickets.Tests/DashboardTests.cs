@@ -55,6 +55,12 @@ public class DashboardTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Contains(new CountDto("Heating", 1), dashboard.ByCategory);
         Assert.Contains(new CountDto("InProgress", 2), dashboard.ByStatus);
         Assert.NotNull(dashboard.MedianResponseHours);
+        Assert.Equal(2, dashboard.Open);
+        Assert.Equal(2, dashboard.UrgentOpen);
+        // Åtta veckor där den senaste innehåller de två ärendena som just skapades.
+        Assert.Equal(8, dashboard.PerWeek.Count);
+        Assert.Equal(2, dashboard.PerWeek[^1].Count);
+        Assert.Equal(DayOfWeek.Monday, dashboard.PerWeek[^1].WeekStart.DayOfWeek);
     }
 
     [Fact]
